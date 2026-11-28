@@ -8,6 +8,9 @@ import { catalogRoutes } from '../config/catalog.js'
 
 const routes = [
   ...catalogRoutes,
+  { path: '/posts', name: 'posts', component: () => import('../pages/PostsPage.vue'), meta: { title: 'پست‌ها', subtitle: 'مدیریت آرشیو فیلم‌ها و سریال‌های ساب‌دون', requiredPermission: 'GET /api/admin/posts', loadingLayout: 'list' } },
+  { path: '/posts/create', name: 'post-create', component: () => import('../pages/PostEditorPage.vue'), meta: { title: 'پست جدید', subtitle: 'افزودن فیلم یا سریال به آرشیو', requiredPermission: 'POST /api/admin/posts', loadingLayout: 'post-editor' } },
+  { path: '/posts/:postId/edit', name: 'post-edit', component: () => import('../pages/PostEditorPage.vue'), meta: { title: 'مدیریت پست', subtitle: 'مشخصات، عوامل و وضعیت انتشار', requiredPermission: 'GET /api/admin/posts/{post}', loadingLayout: 'post-editor' } },
   { path: '/images', name: 'images', component: () => import('../pages/ImagesPage.vue'), meta: imageLibraryMeta },
   { path: '/admin/login', name: 'admin-login', component: () => import('../pages/AdminLoginPage.vue'), meta: { layout: 'auth', title: 'ورود مدیران', subtitle: 'ورود به پنل مدیریت ساب‌دون' } },
   { path: '/', name: 'dashboard', component: () => import('../pages/DashboardPage.vue'), meta: { title: 'پیشخوان', subtitle: 'پنل مدیریت ساب‌دون' } },

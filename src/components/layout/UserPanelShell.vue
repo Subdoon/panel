@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import BaseButton from '../base/BaseButton.vue'
 import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
+import PostEditorSkeleton from '../posts/PostEditorSkeleton.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
 import CatalogRouteSkeleton from '../catalog/CatalogRouteSkeleton.vue'
 import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
@@ -159,6 +160,11 @@ onBeforeUnmount(() => mobileMenu.value?.close())
         >
           <RouterView v-if="pageReady" />
           <DashboardSkeleton v-else-if="route.name === 'dashboard'" />
+          <PostEditorSkeleton v-else-if="route.meta.loadingLayout === 'post-editor'" />
+          <BasePageSkeleton
+            v-else-if="route.name === 'posts'"
+            layout="list"
+          />
           <CatalogRouteSkeleton
             v-else-if="route.meta.catalog"
             :layout="route.meta.loadingLayout"

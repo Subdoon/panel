@@ -4,7 +4,11 @@ import BaseIcon from '../base/BaseIcon.vue'
 import { validContentImageUrl } from '../../utils/contentImage.js'
 const props = defineProps({ post: { type: Object, required: true }, collection: { type: String, default: 'post_thumbnail', validator: value => ['post_thumbnail', 'post_cover'].includes(value) } })
 const failed = ref(false)
-const source = computed(() => props.post.images?.find(image => image.collection === props.collection && validContentImageUrl(image.url))?.url)
+const source = computed(() => {
+  const key = props.collection === 'post_cover' ? 'cover_path' : 'thumbnail_path'
+  const path = props.post.meta?.[key]
+  return validContentImageUrl(path) ? path : props.post.images?.find(image => image.collection === props.collection && validContentImageUrl(image.url))?.url
+})
 watch(source, () => { failed.value = false })
 </script>
 

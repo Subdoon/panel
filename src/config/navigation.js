@@ -4,7 +4,10 @@ import { imageLibraryMeta } from '../services/images.js'
 import { catalogNavigation } from './catalog.js'
 
 export const navigationSections = [
-  { key: 'main', items: [{ path: '/', label: 'پیشخوان', icon: 'category' }] },
+  { key: 'main', items: [
+    { path: '/', label: 'پیشخوان', icon: 'category' },
+    { path: '/posts', label: 'پست‌ها', icon: 'video-play', meta: { requiredPermission: 'GET /api/admin/posts' } },
+  ] },
   { key: 'media', label: 'رسانه‌ها', icon: 'gallery', items: [
     { path: '/images', label: 'کتابخانه تصاویر', icon: 'gallery', meta: imageLibraryMeta },
   ] },
