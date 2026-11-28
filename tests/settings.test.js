@@ -10,14 +10,14 @@ const originalFetch = globalThis.fetch
 afterEach(() => { clearAdminSession(); globalThis.fetch = originalFetch })
 
 test('settings distinguish optional clearing, required text and per-key URL rules', () => {
-  assert.equal(payload('instagram_link', '').value, '')
+  assert.equal(payload('site_description', '').value, '')
   assert.throws(() => payload('site_name', ' '))
   assert.throws(() => payload('blog.home_title', 'ا'.repeat(256)))
   assert.throws(() => payload('blog.home_meta_description', ''))
   assert.equal(payload('blog.home_image_url', '/images/blog.jpg').value, '/images/blog.jpg')
   for (const value of ['//example.test/img', '/a b', 'data:text/plain,test']) assert.throws(() => payload('blog.home_image_url', value))
   assert.throws(() => payload('site_home_url', '/home'))
-  assert.equal(payload('telegram_channel_link', 'https://t.me/subdoon').value, 'https://t.me/subdoon')
+  assert.equal(payload('site_home_url', 'https://subdoon.ir').value, 'https://subdoon.ir')
 })
 
 test('boolean, code and word-list values retain their wire types', () => {

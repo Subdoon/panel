@@ -32,7 +32,7 @@ const sections = computed(() => {
   }
   return [...grouped].map(([title, fields]) => ({ title, fields }))
 })
-const { states, canRead, canEdit, dirty, dirtyCount, busy, loading, load, refresh, edit, reset, save } = useSettings(visibleFields)
+const { states, canRead, canEdit, dirty, dirtyCount, busy, loading, load, refresh, edit, addWord, reset, save } = useSettings(visibleFields)
 const { leaveOpen, resolveLeave } = useDraftGuard(dirty, busy)
 const panelTitle = computed(() => search.value ? 'نتایج جست‌وجو' : activeGroup.value?.title || 'بخش‌های تنظیمات')
 const panelDescription = computed(() => search.value ? `${toPersianDigits(visibleFields.value.length)} گزینه در همه بخش‌ها` : activeGroup.value?.description || '')
@@ -66,7 +66,7 @@ async function handleTabKeydown(event, id) {
     <BaseCard class="settings-hero">
       <div class="settings-hero__content">
         <h2>تنظیمات ساب‌دون</h2>
-        <p>هویت سایت، صفحهٔ ورود، بلاگ و زیرنویس‌ها</p>
+        <p>هویت سایت، بلاگ، زیرنویس‌ها و تنظیمات فنی</p>
         <div class="settings-hero__facts">
           <span><BaseIcon name="category" />{{ toPersianDigits(settingGroups.length) }} بخش</span>
           <span><BaseIcon name="setting-2" />{{ toPersianDigits(settingFields.length) }} گزینه قابل مدیریت</span>
@@ -204,6 +204,8 @@ async function handleTabKeydown(event, id) {
               :state="states[field.key]"
               :editable="canEdit"
               @edit="edit(field.key, $event)"
+              @word-input="edit(field.key, states[field.key].input, $event)"
+              @add-word="addWord(field.key)"
               @reset="reset(field.key)"
               @save="save(field.key)"
               @retry="load(field.key, true)"

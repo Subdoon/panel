@@ -8,7 +8,7 @@ import { emptyInput, settingDirty, settingPayload } from '../utils/settings.js'
 
 function stateFor(field, unread) {
   const initial = emptyInput(field)
-  return { initial, input: initial, resource: null, ready: unread, unread, missing: false,
+  return { initial, input: initial, wordDraft: '', resource: null, ready: unread, unread, missing: false,
     loading: false, pending: false, loadError: '', status: 0, error: '' }
 }
 
@@ -24,7 +24,7 @@ export function useSettings(visibleFields) {
 
   function apply(state, field, item) {
     const input = item ? item.value : emptyInput(field)
-    Object.assign(state, { input, initial: input, resource: item, ready: true, missing: !item, unread: false, error: '', loadError: '' })
+    Object.assign(state, { input, initial: input, wordDraft: '', resource: item, ready: true, missing: !item, unread: false, error: '', loadError: '' })
   }
 
   function current(key, request) {
@@ -56,17 +56,32 @@ export function useSettings(visibleFields) {
   function loadVisible(force = false) {
     return Promise.all(visibleFields.value.map(field => load(field.key, force)))
   }
-  function edit(key, value) {
+  function edit(key, value, wordDraft = states[key].wordDraft) {
     const state = states[key]
     if (canEdit.value && state.ready && !requests.has(key)) {
       state.input = value
+      state.wordDraft = wordDraft
       state.error = ''
     }
   }
-  function reset(key) { edit(key, states[key].initial) }
+  function addWord(key) {
+    const state = states[key]
+    if (!canEdit.value || !state.ready || requests.has(key)) return
+    const word = state.wordDraft.trim()
+    if (!word) return
+    try {
+      const { value } = settingPayload(settingByKey[key], [...state.input, word])
+      edit(key, value, '')
+    } catch (error) { state.error = error.message }
+  }
+  function reset(key) { edit(key, states[key].initial, '') }
   async function save(key) {
     const state = states[key]
     if (!canEdit.value || !state.ready || requests.has(key) || (!state.unread && !state.missing && !settingDirty(state))) return
+    if (state.wordDraft.trim()) {
+      addWord(key)
+      if (state.error) return
+    }
     let body
     try { body = settingPayload(settingByKey[key], state.input) } catch (error) { state.error = error.message; return }
     const request = new AbortController()
@@ -98,5 +113,5 @@ export function useSettings(visibleFields) {
   }, { immediate: true })
   watch(visibleFields, () => loadVisible())
   onScopeDispose(cancelRequests)
-  return { states, canRead, canEdit, dirtyCount, dirty, busy, loading, load, refresh: () => loadVisible(true), edit, reset, save }
+  return { states, canRead, canEdit, dirtyCount, dirty, busy, loading, load, refresh: () => loadVisible(true), edit, addWord, reset, save }
 }

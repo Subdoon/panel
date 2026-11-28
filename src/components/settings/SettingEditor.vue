@@ -1,5 +1,5 @@
 <script setup>
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import BaseIcon from '../base/BaseIcon.vue'
 import BaseButton from '../base/BaseButton.vue'
 import BaseSkeleton from '../base/BaseSkeleton.vue'
@@ -7,11 +7,21 @@ import { settingDirty } from '../../utils/settings.js'
 import { formatApiDateTime } from '../../utils/dates.js'
 
 const props = defineProps({ field: { type: Object, required: true }, state: { type: Object, required: true }, editable: Boolean })
-const emit = defineEmits(['edit', 'save', 'reset', 'retry'])
+const emit = defineEmits(['edit', 'word-input', 'add-word', 'save', 'reset', 'retry'])
+const wordInput = ref(null)
 const id = useId()
 const dirty = computed(() => settingDirty(props.state))
 const disabled = computed(() => !props.editable || props.state.loading || props.state.pending || !props.state.ready)
 const control = computed(() => ({ id, disabled: disabled.value, 'aria-labelledby': `${id}-label`, 'aria-invalid': Boolean(props.state.error), 'aria-describedby': `${id}-hint${props.state.error ? ` ${id}-error` : ''}` }))
+function enterWord(event) {
+  if (event.isComposing || event.keyCode === 229) return
+  event.preventDefault()
+  emit('add-word')
+}
+function removeWord(index) {
+  emit('edit', props.state.input.filter((_, i) => i !== index))
+  wordInput.value?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -90,47 +100,46 @@ const control = computed(() => ({ id, disabled: disabled.value, 'aria-labelledby
         </div>
         <div
           v-else-if="field.control === 'words'"
-          class="setting-editor__words"
+          class="setting-editor__textarea-wrap setting-editor__words"
         >
-          <div
-            v-for="(word, index) in state.input"
-            :key="index"
-            class="setting-editor__word"
+          <textarea
+            v-if="editable"
+            ref="wordInput"
+            v-bind="control"
+            :value="state.wordDraft"
+            rows="2"
+            dir="auto"
+            enterkeyhint="enter"
+            @input="emit('word-input', $event.target.value)"
+            @keydown.enter="enterWord"
+          />
+          <ul
+            v-if="state.input.length"
+            class="setting-editor__chips"
+            :aria-labelledby="`${id}-label`"
           >
-            <textarea
-              :id="index === 0 ? id : undefined"
-              :value="word"
-              :disabled="disabled"
-              :aria-label="`عبارت ${index + 1}`"
-              :aria-describedby="control['aria-describedby']"
-              rows="1"
-              @input="emit('edit', state.input.map((item, i) => i === index ? $event.target.value : item))"
-            />
-            <BaseButton
-              v-if="editable"
-              variant="secondary"
-              :disabled="disabled"
-              :aria-label="`حذف عبارت ${index + 1}`"
-              @click="emit('edit', state.input.filter((_, i) => i !== index))"
+            <li
+              v-for="(word, index) in state.input"
+              :key="index"
             >
-              حذف
-            </BaseButton>
-          </div>
+              <bdi>{{ word }}</bdi>
+              <button
+                v-if="editable"
+                type="button"
+                :disabled="disabled"
+                :aria-label="`حذف «${word}»`"
+                @click="removeWord(index)"
+              >
+                ×
+              </button>
+            </li>
+          </ul>
           <p
-            v-if="!state.input.length && !state.unread"
+            v-else-if="!state.unread"
             class="setting-editor__meta"
           >
             فهرست خالی است.
           </p>
-          <BaseButton
-            v-if="editable"
-            :id="!state.input.length ? id : undefined"
-            variant="secondary"
-            :disabled="disabled || state.input.length >= 1000"
-            @click="emit('edit', [...state.input, ''])"
-          >
-            افزودن عبارت
-          </BaseButton>
         </div>
         <div
           v-else-if="field.control === 'textarea'"

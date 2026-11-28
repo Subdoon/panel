@@ -28,21 +28,11 @@ export const settingGroups = [
     ],
   },
   {
-    id: 'community', title: 'ورود و شبکه‌های اجتماعی', icon: 'link', description: 'متن‌های صفحهٔ ورود و پیوندهای اجتماعی',
-    note: 'متن‌ها مربوط به صفحهٔ ورود کاربران وب‌سایت هستند. برای پاک کردن یک پیوند، مقدار خالی را ذخیره کنید.',
-    fields: [
-      text('login_primary_slogan', 'شعار اصلی ورود', 'متن اصلی صفحهٔ ورود کاربران', { control: 'textarea' }),
-      text('login_secondary_slogan', 'شعار دوم ورود', 'متن تکمیلی صفحهٔ ورود کاربران', { control: 'textarea' }),
-      text('telegram_channel_link', 'پیوند کانال تلگرام', 'نشانی کامل کانال تلگرام', url),
-      text('instagram_link', 'پیوند اینستاگرام', 'نشانی کامل صفحهٔ اینستاگرام', url),
-    ],
-  },
-  {
     id: 'subtitles', title: 'زیرنویس‌ها', icon: 'document-text', description: 'متن برند و فهرست عبارت‌های نامناسب',
     note: 'تا ۱۰۰۰ عبارت متمایز، هرکدام حداکثر ۱۵۰ نویسه، قابل ثبت است. برای پاک کردن فهرست، همهٔ عبارت‌ها را حذف و ذخیره کنید.',
     fields: [
       text('subtitle_brand_text', 'متن برند زیرنویس', 'متن برند برای زیرنویس‌ها', { control: 'textarea' }),
-      { key: 'subtitle_bad_words', title: 'عبارت‌های نامناسب', description: 'هر واژه یا عبارت را در یک کادر جدا وارد کنید.', type: 'json', control: 'words' },
+      { key: 'subtitle_bad_words', title: 'عبارت‌های نامناسب', description: 'هر عبارت را بنویسید و Enter بزنید تا به فهرست اضافه شود.', type: 'json', control: 'words' },
     ],
   },
   {

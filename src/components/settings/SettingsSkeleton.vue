@@ -1,6 +1,7 @@
 <script setup>
 import BaseCard from '../base/BaseCard.vue'
 import BaseSkeleton from '../base/BaseSkeleton.vue'
+import { settingGroups } from '../../config/settings.js'
 </script>
 
 <template>
@@ -19,7 +20,7 @@ import BaseSkeleton from '../base/BaseSkeleton.vue'
     </BaseCard>
     <BaseCard class="settings-loading__tabs">
       <BaseSkeleton
-        v-for="item in 6"
+        v-for="item in settingGroups.length + 1"
         :key="item"
         style="width: 110px; height: 40px; flex-shrink: 0"
       />
@@ -28,8 +29,8 @@ import BaseSkeleton from '../base/BaseSkeleton.vue'
       <BaseCard class="settings-loading__main">
         <BaseSkeleton style="width: 180px; height: 24px" /><BaseSkeleton style="width: 70%; height: 14px; margin-top: 14px" /><div class="settings-loading__grid">
           <BaseSkeleton
-            v-for="item in 8"
-            :key="item"
+            v-for="group in settingGroups"
+            :key="group.id"
             style="height: 178px; border-radius: 17px"
           />
         </div>
