@@ -1,0 +1,17 @@
+name: subdoon-panel
+services:
+  panel:
+    build: .
+    ports:
+      - "127.0.0.1:${PANEL_PORT:-8080}:80"
+    environment:
+      PANEL_API_UPSTREAM: ${PANEL_API_UPSTREAM:-http://host.docker.internal:8002}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/index.html"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
