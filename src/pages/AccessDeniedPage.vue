@@ -12,7 +12,7 @@ import BaseIcon from '../components/base/BaseIcon.vue'
     <h2>دسترسی به این بخش مجاز نیست</h2>
     <p>حساب مدیر شما مجوز لازم برای مشاهدهٔ این صفحه را ندارد.</p>
     <RouterLink to="/">
-      بازگشت به پروفایل
+      بازگشت به پیشخوان
     </RouterLink>
   </BaseCard>
 </template>

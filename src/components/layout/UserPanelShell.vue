@@ -5,6 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 import BaseButton from '../base/BaseButton.vue'
 import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
+import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
+import { canManageAdmin } from '../../composables/useAdmins.js'
 import BasePageSkeleton from '../base/BasePageSkeleton.vue'
 import { useAdminPageAccess } from '../../composables/useAdminPageAccess.js'
 import { logoutAdmin } from '../../services/adminSession.js'
@@ -152,6 +154,10 @@ onBeforeUnmount(() => mobileMenu.value?.close())
           tabindex="-1"
         >
           <RouterView v-if="pageReady" />
+          <AdminsPageSkeleton
+            v-else-if="route.meta.loadingLayout === 'admins'"
+            :stats="canManageAdmin('stats')"
+          />
           <BasePageSkeleton
             v-else
             layout="details"

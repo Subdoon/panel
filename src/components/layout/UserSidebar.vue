@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { navigationSections } from '../../router/index.js'
+import { navigationSections } from '../../config/navigation.js'
 import { adminPermissions, adminProfile } from '../../services/adminSession.js'
 import { buildSidebarSections, filterSidebarSections, isNavigationActive } from '../../utils/sidebarNavigation.js'
+import BrandLogo from '../base/BrandLogo.vue'
 import BaseIcon from '../base/BaseIcon.vue'
 
 defineEmits(['navigate'])
@@ -61,6 +62,14 @@ watch([() => route.path, activeGroup], () => {
 </script>
 
 <template>
+  <RouterLink
+    to="/"
+    class="sidebar-brand"
+    aria-label="پیشخوان ساب‌دون"
+    @click="$emit('navigate')"
+  >
+    <BrandLogo />
+  </RouterLink>
   <div
     class="nav-search"
     role="search"
@@ -196,6 +205,8 @@ watch([() => route.path, activeGroup], () => {
 </template>
 
 <style scoped>
+.sidebar-brand { display: grid; place-items: center; min-height: 56px; padding-top: 12px; }
+.sidebar-brand :deep(img) { max-height: 42px; max-width: 145px; }
 .nav-search { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 40px; margin: 18px 2px 0; padding-inline: 11px 5px; border: 1px solid transparent; border-radius: 10px; background: var(--surface-soft); color: var(--muted); }
 .nav-search:focus-within { border-color: var(--control-focus-border); box-shadow: var(--control-focus-shadow); }
 .nav-search > .iconsax-icon { width: 17px; height: 17px; }

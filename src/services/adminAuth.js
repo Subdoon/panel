@@ -1,3 +1,5 @@
+import { parseIntegerJson, stringifyIntegerBody } from '../utils/integerJson.js'
+
 const apiBase = (import.meta.env?.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '')
 
 export class AdminApiError extends Error {
@@ -11,7 +13,7 @@ export class AdminApiError extends Error {
   }
 }
 
-export async function adminRequest(path, { method = 'GET', body, token, signal } = {}) {
+export async function adminRequest(path, { method = 'GET', body, token, signal, integerFields = [] } = {}) {
   const headers = { Accept: 'application/json' }
   const multipart = typeof FormData !== 'undefined' && body instanceof FormData
   if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
@@ -20,14 +22,14 @@ export async function adminRequest(path, { method = 'GET', body, token, signal }
   try {
     response = await fetch(`${apiBase}/api/admin/${path}`, {
       method, headers, signal, credentials: 'omit', cache: 'no-store',
-      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
+      body: body === undefined ? undefined : multipart ? body : stringifyIntegerBody(body, integerFields),
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new AdminApiError('ارتباط با سرور برقرار نشد. اتصال و نشانی API را بررسی کنید.', { code: 'network_error' })
   }
   let payload
-  try { payload = await response.json() } catch { /* Non-JSON errors use safe localized messages. */ }
+  try { payload = parseIntegerJson(await response.text()) } catch { /* Non-JSON errors use safe localized messages. */ }
   if (!response.ok) {
     // Never render raw proxy HTML or database error messages returned with 5xx.
     const fallback = response.status === 401 ? 'نشست مدیریت پایان یافته است. دوباره وارد شوید.'

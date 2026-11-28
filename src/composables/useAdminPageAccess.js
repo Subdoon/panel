@@ -30,6 +30,12 @@ export function useAdminPageAccess(route, router) {
     }
   }, { immediate: true, flush: 'sync' })
 
+  watch(adminPermissions, permissions => {
+    if (ready.value && !hasRouteAccess(route.meta, permissions)) {
+      ready.value = false
+      router.replace({ name: 'access-denied' })
+    }
+  })
   onScopeDispose(() => { generation++ })
   return { ready }
 }
