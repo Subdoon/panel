@@ -1,12 +1,14 @@
 import { settingsRouteMeta } from './settings.js'
 import { adminManagementPermissions } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
+import { catalogNavigation } from './catalog.js'
 
 export const navigationSections = [
   { key: 'main', items: [{ path: '/', label: 'پیشخوان', icon: 'category' }] },
   { key: 'media', label: 'رسانه‌ها', icon: 'gallery', items: [
     { path: '/images', label: 'کتابخانه تصاویر', icon: 'gallery', meta: imageLibraryMeta },
   ] },
+  catalogNavigation,
   { key: 'management', label: 'مدیریت دسترسی', icon: 'shield-tick', items: [
     { path: '/admins', label: 'مدیریت مدیران', icon: 'user', meta: { requiredPermission: adminManagementPermissions.list } },
   ] },

@@ -1,0 +1,16 @@
+@media (max-width: 1200px) {
+  .catalog-metrics .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .catalog-metrics .metric-card { min-height: 178px; padding: 16px; }
+  .catalog-metrics .metric-card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+  .catalog-metrics .metric-copy { display: contents; }
+  .catalog-metrics .metric-card h2 { grid-column: 1; grid-row: 1; align-self: center; font-size: 11px; }
+  .catalog-metrics .metric-icon-wrap { grid-column: 2; grid-row: 1; width: 32px; height: 32px; border-radius: 11px; }
+  .catalog-metrics .metric-icon { width: 19px; height: 19px; }
+  .catalog-metrics .metric-value { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: 24px; }
+  .catalog-metrics .metric-bottom { font-size: 9px; line-height: 1.9; }
+}
+@media (max-width: 380px) {
+  .catalog-metrics .metrics-grid { grid-template-columns: minmax(0, 1fr); }
+}

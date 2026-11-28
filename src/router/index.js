@@ -4,8 +4,10 @@ import { brandedDescription, brandedTitle } from '../config/branding.js'
 import { hasAdminSession } from '../services/adminSession.js'
 import { adminManagementPermissions } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
+import { catalogRoutes } from '../config/catalog.js'
 
 const routes = [
+  ...catalogRoutes,
   { path: '/images', name: 'images', component: () => import('../pages/ImagesPage.vue'), meta: imageLibraryMeta },
   { path: '/admin/login', name: 'admin-login', component: () => import('../pages/AdminLoginPage.vue'), meta: { layout: 'auth', title: 'ورود مدیران', subtitle: 'ورود به پنل مدیریت ساب‌دون' } },
   { path: '/', name: 'dashboard', component: () => import('../pages/DashboardPage.vue'), meta: { title: 'پیشخوان', subtitle: 'پنل مدیریت ساب‌دون' } },

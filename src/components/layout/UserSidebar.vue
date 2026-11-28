@@ -166,7 +166,7 @@ watch([() => route.path, activeGroup], () => {
               >
                 <BaseIcon
                   v-if="isSearching"
-                  :name="`${entry.icon}-broken`"
+                  :name="entry.meta?.catalog ? `${entry.icon}-bulk` : `${entry.icon}-broken`"
                 />
                 <span class="nav-entry-label">{{ entry.label }}</span>
               </RouterLink>

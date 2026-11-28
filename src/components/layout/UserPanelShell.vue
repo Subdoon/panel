@@ -6,6 +6,7 @@ import BaseButton from '../base/BaseButton.vue'
 import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
+import CatalogRouteSkeleton from '../catalog/CatalogRouteSkeleton.vue'
 import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
 import ImagesLoading from '../images/ImagesLoading.vue'
 import { canManageAdmin } from '../../composables/useAdmins.js'
@@ -158,6 +159,10 @@ onBeforeUnmount(() => mobileMenu.value?.close())
         >
           <RouterView v-if="pageReady" />
           <DashboardSkeleton v-else-if="route.name === 'dashboard'" />
+          <CatalogRouteSkeleton
+            v-else-if="route.meta.catalog"
+            :layout="route.meta.loadingLayout"
+          />
           <SettingsSkeleton v-else-if="route.meta.loadingLayout === 'settings'" />
           <AdminsPageSkeleton
             v-else-if="route.meta.loadingLayout === 'admins'"

@@ -1,0 +1,18 @@
+.editor-fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.editor-save-bar { position: sticky; z-index: 30; inset-block-end: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 22px; border: 1px solid var(--control-border); border-radius: 16px; background: var(--surface); box-shadow: 0 -6px 30px #18234408; }
+.editor-save-status { display: flex; align-items: center; gap: 10px; }
+.editor-save-status > span { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+.editor-save-status > span.is-dirty { background: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 13%, transparent); }
+.editor-save-status > div { display: grid; gap: 6px; }
+.editor-save-status strong { font-size: 11px; font-weight: 600; }
+.editor-save-status small { color: var(--muted); font-size: 9px; }
+.editor-save-bar > div:last-child { display: flex; gap: 9px; }
+.editor-save-bar .base-button { min-height: 42px; white-space: nowrap; }
+.editor-save-bar .iconsax-icon { width: 17px; height: 17px; }
+@media (max-width: 640px) {
+  .editor-save-bar > div:last-child .base-button:first-child { flex: 0 0 auto; }
+  .editor-save-bar { flex-wrap: wrap; padding: 14px; }
+  .editor-save-bar > div:last-child { width: 100%; }
+  .editor-save-bar > div:last-child .base-button { flex: 1; }
+  .editor-save-status small { display: none; }
+}
