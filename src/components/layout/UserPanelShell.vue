@@ -10,6 +10,7 @@ import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
 import ImagesLoading from '../images/ImagesLoading.vue'
 import { canManageAdmin } from '../../composables/useAdmins.js'
 import BasePageSkeleton from '../base/BasePageSkeleton.vue'
+import DashboardSkeleton from '../dashboard/DashboardSkeleton.vue'
 import { useAdminPageAccess } from '../../composables/useAdminPageAccess.js'
 import { logoutAdmin } from '../../services/adminSession.js'
 import { closeAnimatedDialog, showAnimatedDialog } from '../../services/dialogMotion.js'
@@ -156,6 +157,7 @@ onBeforeUnmount(() => mobileMenu.value?.close())
           tabindex="-1"
         >
           <RouterView v-if="pageReady" />
+          <DashboardSkeleton v-else-if="route.name === 'dashboard'" />
           <SettingsSkeleton v-else-if="route.meta.loadingLayout === 'settings'" />
           <AdminsPageSkeleton
             v-else-if="route.meta.loadingLayout === 'admins'"

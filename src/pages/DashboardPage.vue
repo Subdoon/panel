@@ -1,47 +1,182 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, h, ref, useId } from 'vue'
 import BaseCard from '../components/base/BaseCard.vue'
-import BaseIcon from '../components/base/BaseIcon.vue'
-import { navigationSections } from '../config/navigation.js'
-import { adminPermissions } from '../services/adminSession.js'
-import { buildSidebarSections } from '../utils/sidebarNavigation.js'
+import BaseEmptyState from '../components/base/BaseEmptyState.vue'
+import BaseErrorState from '../components/base/BaseErrorState.vue'
+import BaseRefreshButton from '../components/base/BaseRefreshButton.vue'
+import BaseSelect from '../components/base/BaseSelect.vue'
+import DashboardActivity from '../components/dashboard/DashboardActivity.vue'
+import DashboardMetricCard from '../components/dashboard/DashboardMetricCard.vue'
+import DashboardQuickAccess from '../components/dashboard/DashboardQuickAccess.vue'
+import DashboardRegionSkeleton from '../components/dashboard/DashboardRegionSkeleton.vue'
+import DashboardRegionState from '../components/dashboard/DashboardRegionState.vue'
+import DashboardTopPosts from '../components/dashboard/DashboardTopPosts.vue'
+import { useDashboard } from '../composables/useDashboard.js'
+import { attentionLabels, dashboardCards, formatDashboardNumber, languages, periods } from '../utils/dashboard.js'
+import '../styles/dashboard.css'
 
-const items = computed(() => [
-  ...buildSidebarSections(navigationSections, adminPermissions.value).flatMap(section => section.items).filter(item => item.path !== '/'),
-  { path: '/admin/profile', label: 'پروفایل من', icon: 'user' },
-])
+function loadChart(loader, variant, label) {
+  return defineAsyncComponent({
+    loader, delay: 0,
+    loadingComponent: () => h(DashboardRegionSkeleton, { card: true, variant, label }),
+  })
+}
+const DashboardContentCard = loadChart(() => import('../components/dashboard/DashboardContentCard.vue'), 'content', 'ترکیب کاتالوگ')
+const DashboardTrendChart = loadChart(() => import('../components/dashboard/DashboardTrendChart.vue'), 'trend', 'روند فعالیت زیرنویس‌ها')
+
+const { period, language, pages, regions, allowed, filtered, loading, refresh } = useDashboard()
+const { summary, trends, attention, topPosts, activity } = regions
+const periodId = useId()
+const languageId = useId()
+const metric = ref('downloaded')
+const pending = computed(() => Object.entries(attentionLabels).filter(([key]) => attention.state.data?.[key] > 0))
 </script>
 
 <template>
-  <BaseCard class="dashboard-quick-access">
-    <div class="card-heading">
-      <h2>دسترسی سریع</h2>
+  <div class="subdoon-dashboard dashboard-loaded">
+    <div
+      v-if="filtered || allowed('summary') || allowed('attention')"
+      class="dashboard-controls"
+    >
+      <template v-if="filtered">
+        <div class="dashboard-period">
+          <label :for="periodId">بازهٔ گزارش فعالیت</label><BaseSelect
+            :id="periodId"
+            v-model="period"
+            :options="periods"
+          />
+        </div>
+        <div class="dashboard-period">
+          <label :for="languageId">زبان زیرنویس</label><BaseSelect
+            :id="languageId"
+            v-model="language"
+            :options="languages"
+          />
+        </div>
+      </template>
+      <BaseRefreshButton
+        :loading="loading"
+        label="به‌روزرسانی داشبورد"
+        @click="refresh"
+      />
     </div>
-    <div class="quick-access-grid">
-      <RouterLink
-        v-for="item in items"
-        :key="item.path"
-        :to="item.path"
-        class="quick-access-link"
-      >
-        <BaseIcon :name="`${item.icon}-bulk`" />
-        <span class="quick-access-label">{{ item.label }}</span>
-        <BaseIcon
-          name="arrow-left-01"
-          class="quick-access-arrow"
-        />
-      </RouterLink>
-    </div>
-  </BaseCard>
-</template>
 
-<style scoped>
-.quick-access-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; padding: 0 22px 22px; }
-.quick-access-link { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); color: var(--text-secondary); text-decoration: none; font-size: 11px; line-height: 1.9; transition: border-color .18s, background .18s; }
-.quick-access-link:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-.quick-access-link > .iconsax-icon { flex: none; width: 21px; height: 21px; color: var(--primary); }
-.quick-access-label { flex: 1; min-width: 0; }
-.quick-access-link > .quick-access-arrow { width: 15px; height: 15px; color: var(--muted); }
-@media (max-width: 700px) { .quick-access-grid { padding-inline: 16px; } }
-@media (prefers-reduced-motion: reduce) { .quick-access-link { transition: none; } }
-</style>
+    <template v-if="allowed('summary')">
+      <div class="dashboard-overview-heading">
+        <span>نگاه سریع <small>آمار کل</small></span>
+      </div>
+      <DashboardRegionState
+        :region="summary.state"
+        label="خلاصهٔ عملکرد"
+        variant="metrics"
+        @retry="summary.load"
+      >
+        <div
+          v-if="summary.state.data"
+          class="metrics-grid"
+        >
+          <DashboardMetricCard
+            v-for="card in dashboardCards(summary.state.data)"
+            :key="card.title"
+            :metric="card"
+          />
+        </div>
+      </DashboardRegionState>
+    </template>
+
+    <div
+      v-if="allowed('trends') || summary.state.data || summary.state.loading"
+      class="dashboard-analytics-grid"
+    >
+      <template v-if="allowed('trends')">
+        <DashboardRegionSkeleton
+          v-if="trends.state.loading"
+          card
+          variant="trend"
+          label="روند فعالیت زیرنویس‌ها"
+        />
+        <BaseCard v-else-if="trends.state.error">
+          <div class="card-heading">
+            <h2>روند فعالیت زیرنویس‌ها</h2>
+          </div>
+          <BaseErrorState
+            :message="trends.state.error"
+            :retryable="trends.state.status !== 403"
+            @retry="trends.load"
+          />
+        </BaseCard>
+        <DashboardTrendChart
+          v-else-if="trends.state.data"
+          v-model:metric="metric"
+          :points="trends.state.data"
+        />
+      </template>
+      <DashboardRegionSkeleton
+        v-if="summary.state.loading"
+        card
+        variant="content"
+        label="ترکیب کاتالوگ"
+      />
+      <DashboardContentCard
+        v-else-if="summary.state.data"
+        :summary="summary.state.data"
+      />
+    </div>
+
+    <div
+      v-if="allowed('topPosts') || allowed('activity')"
+      class="dashboard-feed-grid"
+    >
+      <DashboardTopPosts
+        v-if="allowed('topPosts')"
+        :region="topPosts.state"
+        @retry="topPosts.load"
+        @page="pages.topPosts.value = $event"
+      />
+      <DashboardActivity
+        v-if="allowed('activity')"
+        :region="activity.state"
+        @retry="activity.load"
+        @page="pages.activity.value = $event"
+      />
+    </div>
+
+    <BaseCard v-if="allowed('attention')">
+      <div class="card-heading">
+        <h2>موارد نیازمند رسیدگی</h2>
+      </div>
+      <DashboardRegionState
+        :region="attention.state"
+        label="موارد نیازمند رسیدگی"
+        variant="attention"
+        @retry="attention.load"
+      >
+        <BaseEmptyState
+          v-if="!pending.length"
+          compact
+          heading-tag="h3"
+          icon="tick-circle"
+          title="صف‌های رسیدگی خالی‌اند"
+          description="در حال حاضر موردی در انتظار بررسی نیست."
+        />
+        <ul
+          v-else
+          class="dashboard-priority-list"
+        >
+          <li
+            v-for="[key, label] in pending"
+            :key="key"
+            class="dashboard-priority-row"
+          >
+            <span
+              class="dashboard-priority-marker"
+              aria-hidden="true"
+            /><strong>{{ label }}</strong><b>{{ formatDashboardNumber(attention.state.data[key]) }}</b>
+          </li>
+        </ul>
+      </DashboardRegionState>
+    </BaseCard>
+
+    <DashboardQuickAccess />
+  </div>
+</template>
