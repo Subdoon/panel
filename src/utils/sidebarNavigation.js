@@ -9,6 +9,7 @@ export function filterSidebarSections(sections, search) {
   return sections.map(section => ({ ...section, items: section.items.filter(item => normalize(item.label).includes(query)) })).filter(section => section.items.length)
 }
 export function isNavigationActive(currentPath, path) {
+  if (path === '/blog') return currentPath === path || currentPath.startsWith('/blog/posts/')
   return currentPath === path || (path !== '/' && currentPath.startsWith(`${path}/`))
 }
 export function buildSidebarSections(sections, permissions) {

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import BaseButton from '../base/BaseButton.vue'
 import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
+import BlogPageSkeleton from '../blog/BlogPageSkeleton.vue'
 import PostEditorSkeleton from '../posts/PostEditorSkeleton.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
 import CatalogRouteSkeleton from '../catalog/CatalogRouteSkeleton.vue'
@@ -167,6 +168,10 @@ onBeforeUnmount(() => mobileMenu.value?.close())
           <BasePageSkeleton
             v-else-if="route.name === 'posts' || route.name === 'roles'"
             layout="list"
+          />
+          <BlogPageSkeleton
+            v-else-if="route.meta.loadingLayout?.startsWith('blog-')"
+            :layout="route.meta.loadingLayout"
           />
           <CatalogRouteSkeleton
             v-else-if="route.meta.catalog"

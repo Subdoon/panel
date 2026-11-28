@@ -7,8 +7,10 @@ import { hasAdminSession } from '../services/adminSession.js'
 import { adminManagementPermissions, roleRouteMeta } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
 import { catalogRoutes } from '../config/catalog.js'
+import { blogRoutes } from './blog.js'
 
 const routes = [
+  ...blogRoutes,
   ...catalogRoutes,
   { path: '/subsource/keys', name: 'subsource-keys', component: () => import('../pages/SubSourceKeysPage.vue'), meta: keysMeta },
   { path: '/subsource/sync', name: 'subsource-sync', component: () => import('../pages/SubSourceSyncPage.vue'), meta: syncMeta },

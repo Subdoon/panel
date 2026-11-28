@@ -43,10 +43,15 @@ export async function adminRequest(path, { method = 'GET', body, token, signal, 
         : response.status === 429 ? 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد تلاش کنید.'
           : response.status >= 500 ? 'سرور در حال حاضر پاسخ‌گو نیست. کمی بعد تلاش کنید.'
             : 'درخواست انجام نشد. دوباره تلاش کنید.'
-    const message = response.status < 500 && typeof payload?.message === 'string' ? payload.message : fallback
+    const safeText = value => typeof value === 'string' && value.length <= 2000 && !/[<>]/.test(value)
+    const message = response.status < 500 && safeText(payload?.message) ? payload.message : fallback
+    const errors = response.status === 422 && payload?.errors && typeof payload.errors === 'object'
+      ? Object.fromEntries(Object.entries(payload.errors).filter(([, messages]) => Array.isArray(messages) && messages.every(safeText)))
+      : {}
     const retryAfter = Number(response.headers.get('Retry-After'))
     throw new AdminApiError(message, {
-      status: response.status, errors: payload?.errors || {},
+      status: response.status, errors,
+      code: typeof payload?.code === 'string' && /^[a-z][a-z0-9_]{0,80}$/.test(payload.code) ? payload.code : 'request_failed',
       retryAfter: retryAfter > 0 ? retryAfter : null,
     })
   }

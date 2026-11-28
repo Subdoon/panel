@@ -4,6 +4,7 @@ import { settingsRouteMeta } from './settings.js'
 import { adminManagementPermissions, roleRouteMeta } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
 import { catalogNavigation } from './catalog.js'
+import { blogNavigationItems } from './blogNavigation.js'
 
 export const navigationSections = [
   { key: 'main', items: [
@@ -14,6 +15,7 @@ export const navigationSections = [
     { path: '/images', label: 'کتابخانه تصاویر', icon: 'gallery', meta: imageLibraryMeta },
   ] },
   catalogNavigation,
+  { key: 'blog', label: 'بلاگ', icon: 'document-text', items: blogNavigationItems },
   subSourceNavigation,
   { key: 'management', label: 'مدیریت دسترسی', icon: 'shield-tick', items: [
     { path: '/permissions', label: 'دسترسی‌ها', icon: 'shield-tick', meta: permissionDirectoryMeta },
