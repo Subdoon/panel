@@ -7,6 +7,8 @@ const endpoint = '/api/admin/blog/assets'
 const permissions = {
   list: `GET ${endpoint}`,
   upload: `POST ${endpoint}`,
+  rename: `PATCH ${endpoint}/{asset}`,
+  delete: `DELETE ${endpoint}/{asset}`,
   metadata: `GET ${endpoint}/{asset}/metadata`,
   main: `GET ${endpoint}/{asset}`,
   thumbnail: `GET ${endpoint}/{asset}/thumbnail`,
@@ -40,6 +42,13 @@ export async function listImages({ page, perPage, q }, signal) {
   }
   result.data.forEach(checkAsset)
   return result
+}
+export async function renameImage(id, title) {
+  const { data } = await authorizedAdminRequest(assetPath(id), { method: 'PATCH', body: { title } })
+  return checkAsset(data)
+}
+export function deleteImage(id) {
+  return authorizedAdminRequest(assetPath(id), { method: 'DELETE' })
 }
 export async function imageMetadata(id, signal) {
   const { data } = await authorizedAdminRequest(`${assetPath(id)}/metadata`, { signal })

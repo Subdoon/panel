@@ -48,6 +48,11 @@ function uploaded() {
   if (q.value || page.value !== 1 || !validQuery.value) change({ q: '', page: 1, per_page: 24 })
   else load()
 }
+async function refreshAfterMutation() {
+  selected.value = null
+  const result = await load()
+  if (result && page.value > result.meta.last_page) await change({ page: result.meta.last_page })
+}
 const filename = image => image.original_name || image.title || image.alt
 const images = computed(() => {
   const rows = state.data || []
@@ -86,7 +91,7 @@ const pageSizes = computed(() => [...new Set([12, 24, 48, 100, perPage.value])].
           <BaseListingSearch
             :model-value="q"
             label="جست‌وجوی تصاویر"
-            placeholder="نام فایل، متن جایگزین، توضیح یا شناسهٔ تصویر…"
+            placeholder="عنوان، نام فایل، متن جایگزین، توضیح یا شناسهٔ تصویر…"
             :maxlength="200"
             @search="change({ q: $event, page: 1 })"
           />
@@ -197,13 +202,13 @@ const pageSizes = computed(() => [...new Set([12, 24, 48, 100, perPage.value])].
                 type="button"
                 class="image-filename"
                 dir="auto"
-                :title="filename(image)"
+                :title="image.title"
                 @click="selected = image"
               >
-                {{ filename(image) }}
+                {{ image.title }}
               </button>
               <p class="image-owner">
-                <bdi>{{ image.alt }}</bdi>
+                <bdi>{{ filename(image) }}</bdi>
               </p>
               <div class="image-card-facts">
                 <bdi dir="ltr">{{ num(image.width) }} × {{ num(image.height) }}</bdi><span lang="en">WebP</span>
@@ -229,7 +234,7 @@ const pageSizes = computed(() => [...new Set([12, 24, 48, 100, perPage.value])].
             <thead>
               <tr>
                 <th scope="col">
-                  تصویر و نام فایل
+                  تصویر، عنوان و نام فایل
                 </th><th scope="col">
                   متن جایگزین
                 </th><th scope="col">
@@ -266,8 +271,9 @@ const pageSizes = computed(() => [...new Set([12, 24, 48, 100, perPage.value])].
                         dir="auto"
                         @click="selected = image"
                       >
-                        {{ filename(image) }}
+                        {{ image.title }}
                       </button>
+                      <small dir="auto">{{ filename(image) }}</small>
                     </div>
                   </div>
                 </th>
@@ -313,7 +319,9 @@ const pageSizes = computed(() => [...new Set([12, 24, 48, 100, perPage.value])].
     />
     <ImageDetailsDialog
       v-if="selected && canList"
+      :key="selected.id"
       :image="selected"
+      @changed="refreshAfterMutation"
       @close="selected = null"
     />
   </div>
