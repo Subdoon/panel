@@ -1,3 +1,4 @@
+import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from './settings.js'
 import { adminManagementPermissions } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
@@ -13,6 +14,7 @@ export const navigationSections = [
   ] },
   catalogNavigation,
   { key: 'management', label: 'مدیریت دسترسی', icon: 'shield-tick', items: [
+    { path: '/permissions', label: 'دسترسی‌ها', icon: 'shield-tick', meta: permissionDirectoryMeta },
     { path: '/admins', label: 'مدیریت مدیران', icon: 'user', meta: { requiredPermission: adminManagementPermissions.list } },
   ] },
   { key: 'settings', label: 'سامانه', icon: 'setting-2', items: [

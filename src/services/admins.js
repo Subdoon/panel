@@ -1,5 +1,6 @@
 import { AdminApiError } from './adminAuth.js'
 import { authorizedAdminRequest } from './adminSession.js'
+import { isPermission } from '../utils/permissions.js'
 import { validAdminId } from '../utils/admins.js'
 
 export const adminManagementPermissions = Object.freeze({
@@ -8,26 +9,24 @@ export const adminManagementPermissions = Object.freeze({
   roleCatalog: 'GET /api/admin/roles', roles: 'PUT /api/admin/admins/{admin}/roles',
 })
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-const nullableString = value => value === null || typeof value === 'string'
 const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
 const nullableDate = value => value === null || date(value)
 const count = value => Number.isSafeInteger(value) && value >= 0
 const same = (a, b) => String(a) === String(b)
 function invalid() { throw new AdminApiError('پاسخ اطلاعات مدیرها کامل نیست. دوباره تلاش کنید.', { code: 'invalid_response' }) }
 export function adminPath(id, suffix = '') { if (!validAdminId(id)) throw new Error('شناسه مدیر معتبر نیست.'); return `admins/${id}${suffix ? `/${suffix}` : ''}` }
-function permission(value) { return record(value) && validAdminId(value.id) && typeof value.name === 'string' && ['method', 'endpoint', 'description'].every(key => nullableString(value[key])) }
 function optionalList(value, validate) {
   return value === undefined || (Array.isArray(value) && value.every(validate))
 }
 function role(value) {
   return record(value) && validAdminId(value.id) && typeof value.name === 'string'
-    && optionalList(value.permissions, permission)
+    && optionalList(value.permissions, isPermission)
 }
 function admin(value) {
   return record(value) && validAdminId(value.id)
     && typeof value.name === 'string' && typeof value.email === 'string'
     && typeof value.is_active === 'boolean' && nullableDate(value.created_at) && nullableDate(value.updated_at)
-    && optionalList(value.permissions, permission) && optionalList(value.effective_permissions, permission)
+    && optionalList(value.permissions, isPermission) && optionalList(value.effective_permissions, isPermission)
     && optionalList(value.roles, role)
 }
 function pagination(result, validate) {
@@ -57,7 +56,7 @@ export async function mutateAdmin(id, operation, body, { signal } = {}) {
 export async function loadAssignments(resource, { signal } = {}) {
   const rows = [], seen = new Set(); let page = 1, total
   while (true) {
-    const result = pagination(await authorizedAdminRequest(`${resource}${queryString({ page, per_page: 100 })}`, { signal }), resource === 'roles' ? role : permission)
+    const result = pagination(await authorizedAdminRequest(`${resource}${queryString({ page, per_page: 100 })}`, { signal }), resource === 'roles' ? role : isPermission)
     if (result.meta.current_page !== page || (total !== undefined && total !== result.meta.total)) invalid()
     total = result.meta.total
     for (const row of result.data) { if (seen.has(String(row.id))) invalid(); seen.add(String(row.id)); rows.push(row) }

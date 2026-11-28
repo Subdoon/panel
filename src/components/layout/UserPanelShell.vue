@@ -8,13 +8,16 @@ import UserSidebar from './UserSidebar.vue'
 import PostEditorSkeleton from '../posts/PostEditorSkeleton.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
 import CatalogRouteSkeleton from '../catalog/CatalogRouteSkeleton.vue'
+import PermissionsPageSkeleton from '../permissions/PermissionsPageSkeleton.vue'
+import { canAccess } from '../../utils/permissions.js'
+import { directoryPermissions } from '../../services/permissions.js'
 import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
 import ImagesLoading from '../images/ImagesLoading.vue'
 import { canManageAdmin } from '../../composables/useAdmins.js'
 import BasePageSkeleton from '../base/BasePageSkeleton.vue'
 import DashboardSkeleton from '../dashboard/DashboardSkeleton.vue'
 import { useAdminPageAccess } from '../../composables/useAdminPageAccess.js'
-import { logoutAdmin } from '../../services/adminSession.js'
+import { adminPermissions, logoutAdmin } from '../../services/adminSession.js'
 import { closeAnimatedDialog, showAnimatedDialog } from '../../services/dialogMotion.js'
 
 const route = useRoute()
@@ -170,6 +173,10 @@ onBeforeUnmount(() => mobileMenu.value?.close())
             :layout="route.meta.loadingLayout"
           />
           <SettingsSkeleton v-else-if="route.meta.loadingLayout === 'settings'" />
+          <PermissionsPageSkeleton
+            v-else-if="route.meta.loadingLayout === 'permissions'"
+            :stats="canAccess(adminPermissions, directoryPermissions.stats)"
+          />
           <AdminsPageSkeleton
             v-else-if="route.meta.loadingLayout === 'admins'"
             :stats="canManageAdmin('stats')"

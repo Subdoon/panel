@@ -1,3 +1,10 @@
+import { validAdminId } from './admins.js'
+
+export function isPermission(value) {
+  return value != null && validAdminId(value.id) && typeof value.name === 'string'
+    && ['method', 'endpoint', 'description'].every(key => value[key] === null || typeof value[key] === 'string')
+}
+
 // Mirrors AuthenticateAdminPermission / AuthorizeAdminEndpointPermissionAction.
 export function permissionKeys(permissions = []) {
   return [...new Set(permissions.flatMap(permission => {
