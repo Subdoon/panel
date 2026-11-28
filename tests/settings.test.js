@@ -11,6 +11,9 @@ afterEach(() => { clearAdminSession(); globalThis.fetch = originalFetch })
 
 test('settings distinguish optional clearing, required text and per-key URL rules', () => {
   assert.equal(payload('site_description', '').value, '')
+  assert.equal(payload('site_logo_url', '').value, '')
+  assert.equal(payload('site_logo_url', 'https://cdn.example.test/logo.webp').value, 'https://cdn.example.test/logo.webp')
+  assert.throws(() => payload('site_logo_url', 'javascript:logo'))
   assert.throws(() => payload('site_name', ' '))
   assert.throws(() => payload('blog.home_title', 'ا'.repeat(256)))
   assert.throws(() => payload('blog.home_meta_description', ''))

@@ -23,6 +23,7 @@ export const settingGroups = [
     note: 'نام سایت و نشانی صفحهٔ اصلی الزامی‌اند. توضیحات سایت را می‌توانید خالی بگذارید.',
     fields: [
       text('site_name', 'نام سایت', 'نام نمایشی سایت', { required: true, maxLength: 255 }),
+      text('site_logo_url', 'نشانی لوگوی سایت', 'نشانی کامل تصویر با HTTP یا HTTPS. برای نمایش لوگوی پیش‌فرض، این فیلد را خالی بگذارید.', url),
       text('site_home_url', 'نشانی صفحهٔ اصلی', 'نشانی کامل سایت با HTTP یا HTTPS', { ...url, required: true }),
       text('site_description', 'توضیحات سایت', 'معرفی کوتاه سایت برای بازدیدکنندگان', { control: 'textarea' }),
     ],
