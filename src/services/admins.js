@@ -22,6 +22,18 @@ function role(value) {
   return record(value) && validAdminId(value.id) && typeof value.name === 'string'
     && optionalList(value.permissions, isPermission)
 }
+// Role management replaces the complete grant set. Embedded admin roles may omit it.
+function roleWithGrants(value) {
+  return role(value) && Array.isArray(value.permissions)
+}
+export const roleOperations = Object.freeze({
+  list: adminManagementPermissions.roleCatalog, create: 'POST /api/admin/roles',
+  update: 'PUT /api/admin/roles/{role}', delete: 'DELETE /api/admin/roles/{role}',
+})
+export const roleRouteMeta = {
+  title: 'مدیریت نقش‌ها', subtitle: 'نقش‌های مدیران و مجوزهای هر نقش',
+  requiredPermission: roleOperations.list, loadingLayout: 'list',
+}
 function admin(value) {
   return record(value) && validAdminId(value.id)
     && typeof value.name === 'string' && typeof value.email === 'string'
@@ -39,6 +51,28 @@ function pagination(result, validate) {
 function queryString(query) { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== '' && value !== undefined && value !== null)); return params.size ? `?${params}` : '' }
 export async function listAdmins({ page = 1, per_page = 15 } = {}, { signal } = {}) {
   return pagination(await authorizedAdminRequest(`admins${queryString({ page, per_page })}`, { signal }), admin)
+}
+export async function listRoles({ page = 1, per_page = 15 } = {}, { signal } = {}) {
+  const result = pagination(await authorizedAdminRequest(`roles${queryString({ page, per_page })}`, { signal }), roleWithGrants)
+  if (result.meta.current_page !== page || result.meta.per_page !== per_page) invalid()
+  return result
+}
+function rolePath(id) {
+  if (!validAdminId(id)) throw new Error('شناسه نقش معتبر نیست.')
+  return `roles/${id}`
+}
+export async function saveRole(id, body) {
+  const create = id === null
+  const result = await authorizedAdminRequest(create ? 'roles' : rolePath(id), {
+    method: create ? 'POST' : 'PUT', body, integerFields: ['permission_ids'],
+  })
+  if (!roleWithGrants(result.data) || typeof result.message !== 'string' || (!create && !same(result.data.id, id))) invalid()
+  return result
+}
+export async function deleteRole(id) {
+  const result = await authorizedAdminRequest(rolePath(id), { method: 'DELETE' })
+  if (typeof result.message !== 'string') invalid()
+  return result
 }
 export async function readAdminStats({ signal } = {}) {
   const result = await authorizedAdminRequest('admins/stats', { signal })

@@ -165,7 +165,7 @@ onBeforeUnmount(() => mobileMenu.value?.close())
           <DashboardSkeleton v-else-if="route.name === 'dashboard'" />
           <PostEditorSkeleton v-else-if="route.meta.loadingLayout === 'post-editor'" />
           <BasePageSkeleton
-            v-else-if="route.name === 'posts'"
+            v-else-if="route.name === 'posts' || route.name === 'roles'"
             layout="list"
           />
           <CatalogRouteSkeleton

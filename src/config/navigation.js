@@ -1,6 +1,6 @@
 import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from './settings.js'
-import { adminManagementPermissions } from '../services/admins.js'
+import { adminManagementPermissions, roleRouteMeta } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
 import { catalogNavigation } from './catalog.js'
 
@@ -15,6 +15,7 @@ export const navigationSections = [
   catalogNavigation,
   { key: 'management', label: 'مدیریت دسترسی', icon: 'shield-tick', items: [
     { path: '/permissions', label: 'دسترسی‌ها', icon: 'shield-tick', meta: permissionDirectoryMeta },
+    { path: '/roles', label: roleRouteMeta.title, icon: 'profile-2user-bulk', meta: roleRouteMeta },
     { path: '/admins', label: 'مدیریت مدیران', icon: 'user', meta: { requiredPermission: adminManagementPermissions.list } },
   ] },
   { key: 'settings', label: 'سامانه', icon: 'setting-2', items: [
