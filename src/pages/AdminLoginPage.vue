@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BrandLogo from '../components/base/BrandLogo.vue'
 import BaseIcon from '../components/base/BaseIcon.vue'
@@ -10,6 +10,7 @@ import { safeAdminRedirect } from '../utils/adminRouteAccess.js'
 
 const route = useRoute()
 const router = useRouter()
+const form = useTemplateRef('loginForm')
 const email = ref('')
 const password = ref('')
 const pending = ref(false)
@@ -43,19 +44,32 @@ async function enterPanel() {
   await router.replace(safeAdminRedirect(route.query.redirect))
   toast.success('با موفقیت وارد پنل شدید.')
 }
+async function focusInvalidField() {
+  await nextTick()
+  form.value?.querySelector('input[aria-invalid="true"]')?.focus()
+}
 function showError(cause) {
   fieldErrors.value = cause.errors || {}
+  if (fieldErrors.value.email?.length || fieldErrors.value.password?.length) {
+    focusInvalidField()
+    return
+  }
+  if (cause.status === 429) {
+    error.value = cause.retryAfter
+      ? `تعداد تلاش‌ها بیش از حد مجاز است. پس از ${cause.retryAfter.toLocaleString('fa-IR')} ثانیه دوباره تلاش کنید.`
+      : 'تعداد تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.'
+    return
+  }
   error.value = cause.message || 'درخواست انجام نشد. دوباره تلاش کنید.'
-  toast.apiError(cause, error.value)
 }
 async function submitCredentials() {
   if (pending.value) return
   fieldErrors.value = {}
   error.value = ''
   email.value = email.value.trim()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) fieldErrors.value.email = ['ایمیل معتبر وارد کنید.']
+  if (!email.value || form.value.elements.email.validity.typeMismatch) fieldErrors.value.email = ['ایمیل معتبر وارد کنید.']
   if (!password.value) fieldErrors.value.password = ['رمز عبور را وارد کنید.']
-  if (Object.keys(fieldErrors.value).length) return
+  if (Object.keys(fieldErrors.value).length) return focusInvalidField()
   pending.value = true
   try {
     // Replacing accounts locally never reuses the previous account's permissions.
@@ -88,7 +102,7 @@ async function restartLogin() {
   <main class="admin-login-page">
     <a
       class="skip-link"
-      href="#admin-login-form"
+      href="#admin-email"
     >رفتن به فرم ورود</a>
     <vue-particles
       v-if="!reducedMotion"
@@ -113,10 +127,14 @@ async function restartLogin() {
         <BrandLogo class="auth-login-logo" />
 
         <header class="auth-form-heading">
-          <h2>ورود مدیران</h2>
-          <p>برای ورود، اطلاعات حساب مدیریتی خود را وارد کنید.</p>
+          <h1 id="login-heading">
+            ورود به پنل مدیریت
+          </h1>
         </header>
         <form
+          ref="loginForm"
+          aria-labelledby="login-heading"
+          :aria-busy="pending"
           novalidate
           @submit.prevent="submitCredentials"
         >
@@ -134,10 +152,12 @@ async function restartLogin() {
                 type="email"
                 inputmode="email"
                 autocomplete="username"
+                required
                 dir="ltr"
                 placeholder="admin@example.com"
                 :aria-invalid="Boolean(fieldErrors.email)"
                 :aria-describedby="fieldErrors.email ? 'email-error' : undefined"
+                @input="delete fieldErrors.email"
               />
             </div>
             <p
@@ -161,15 +181,18 @@ async function restartLogin() {
                 name="password"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
+                required
                 dir="ltr"
                 placeholder="رمز عبور حساب مدیر"
                 :aria-invalid="Boolean(fieldErrors.password)"
                 :aria-describedby="fieldErrors.password ? 'password-error' : undefined"
+                @input="delete fieldErrors.password"
               />
               <button
                 class="auth-input-action"
                 type="button"
                 :aria-label="showPassword ? 'پنهان‌کردن رمز عبور' : 'نمایش رمز عبور'"
+                aria-controls="admin-password"
                 @click="showPassword = !showPassword"
               >
                 {{ showPassword ? 'پنهان' : 'نمایش' }}
@@ -184,11 +207,11 @@ async function restartLogin() {
             </p>
           </div>
           <p
-            v-if="pageNotice"
+            v-if="error || pageNotice"
             class="auth-alert auth-alert--error"
             role="alert"
           >
-            {{ pageNotice }}
+            {{ error || pageNotice }}
           </p>
           <button
             class="auth-submit"
@@ -226,9 +249,6 @@ async function restartLogin() {
           ورود با حساب دیگر
         </button>
       </div>
-      <p class="auth-footer">
-        دسترسی به پنل فقط پس از تأیید حساب مدیر امکان‌پذیر است.
-      </p>
     </section>
   </main>
 </template>
