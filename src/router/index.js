@@ -1,3 +1,4 @@
+import { settingsRouteMeta } from '../config/settings.js'
 import { createRouter, createWebHistory } from 'vue-router'
 import { brandedDescription, brandedTitle } from '../config/branding.js'
 import { hasAdminSession } from '../services/adminSession.js'
@@ -6,6 +7,7 @@ import { adminManagementPermissions } from '../services/admins.js'
 const routes = [
   { path: '/admin/login', name: 'admin-login', component: () => import('../pages/AdminLoginPage.vue'), meta: { layout: 'auth', title: 'ورود مدیران', subtitle: 'ورود به پنل مدیریت ساب‌دون' } },
   { path: '/', name: 'dashboard', component: () => import('../pages/DashboardPage.vue'), meta: { title: 'پیشخوان', subtitle: 'پنل مدیریت ساب‌دون' } },
+  { path: '/settings', name: 'settings', component: () => import('../pages/SettingsPage.vue'), meta: settingsRouteMeta },
   { path: '/admins', name: 'admins', component: () => import('../pages/AdminsPage.vue'), meta: { title: 'مدیریت مدیران', subtitle: 'اعضای تیم، نقش‌ها و دسترسی‌ها', requiredPermission: adminManagementPermissions.list, loadingLayout: 'admins' } },
   { path: '/admin/admins', redirect: { name: 'admins' } },
   { path: '/admin/profile', name: 'admin-profile', component: () => import('../pages/AdminProfilePage.vue'), meta: { title: 'پروفایل مدیر', subtitle: 'اطلاعات حساب و دسترسی‌های مدیریتی', loadingLayout: 'details' } },
