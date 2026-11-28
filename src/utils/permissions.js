@@ -1,0 +1,13 @@
+// Mirrors AuthenticateAdminPermission / AuthorizeAdminEndpointPermissionAction.
+export function permissionKeys(permissions = []) {
+  return [...new Set(permissions.flatMap(permission => {
+    if (typeof permission === 'string') return [permission]
+    if (!permission || typeof permission !== 'object') return []
+    return [permission.name, permission.method && permission.endpoint
+      ? `${permission.method.toUpperCase()} ${permission.endpoint}` : null].filter(Boolean)
+  }))]
+}
+
+export function canAccess(permissions, permission) {
+  return permissions.includes('*') || permissions.includes(permission)
+}

@@ -1,0 +1,119 @@
+/* Every modal has a compact, non-scrolling header and one scrolling body.
+   Keep these shared layout rules stronger than domain presentation styles. */
+dialog.dialog-frame[open] {
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+}
+dialog.dialog-frame[open] { display: flex; flex-direction: column; }
+dialog.dialog-frame[open]::before { display: none; }
+dialog.dialog-frame[open] .dialog-frame-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: inherit;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+dialog.dialog-frame[open] .dialog-frame-header {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 60px;
+  margin: 0;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+}
+dialog.dialog-frame[open] .dialog-frame-header > div { min-width: 0; flex: 1; }
+dialog.dialog-frame[open] .dialog-frame-header :is(h2, h3) {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+dialog.dialog-frame[open] .dialog-frame-header :is(.role-dialog-heading, .profile-dialog-heading, .currency-dialog-heading) { gap: 10px; align-items: center; }
+dialog.dialog-frame[open] .dialog-frame-header :is(.role-dialog-icon, .profile-dialog-icon, .permission-dialog-icon, .currency-dialog-icon, .dtp-header-icon, .br-symbol, .role-confirm-icon, .dc-dialog-icon, .ul-emblem, .kyc-decision-icon, .pricing-delete-icon, .category-delete-icon) {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  flex: 0 0 32px;
+  margin: 0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+dialog.dialog-frame[open] .dialog-frame-header .iconsax-icon { width: 18px; height: 18px; }
+dialog.dialog-frame[open] .dialog-frame-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+  min-width: 40px;
+  min-height: 40px;
+  width: auto;
+  height: 40px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 10px;
+}
+.dialog-frame-close { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-secondary); font: 11px var(--font-sans); cursor: pointer; }
+dialog.dialog-frame[open] .dialog-frame-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 18px 22px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+dialog.dialog-frame[open] .dialog-frame-body--spaced { display: grid; gap: 18px; }
+dialog.dialog-frame[open] .dialog-frame-body--flush { padding: 0; }
+dialog.dialog-frame[open] .dialog-frame-description { display: grid; gap: 8px; margin-bottom: 16px; color: var(--text-secondary); font-size: 11px; line-height: 1.9; }
+dialog.dialog-frame[open] .dialog-frame-description :is(p, small) { margin: 0; font-size: 11px; line-height: 1.9; color: var(--text-secondary); }
+dialog.dialog-frame[open] .dialog-frame-body--flush > .dialog-frame-description { margin: 16px 22px; }
+/* Existing inner containers provide spacing, never a second vertical scrollbar. */
+dialog.dialog-frame[open] :is(.listing-filter-fields, .dtp-body, .chart-data-dialog-body) { max-height: none; overflow: visible; }
+dialog.dialog-frame[open] .chart-data-dialog-body .table-scroll { max-height: none; }
+
+@media (max-width: 640px) {
+  dialog.dialog-frame[open] { max-height: 90dvh; }
+  dialog.dialog-frame[open] .dialog-frame-header {
+    min-height: 64px;
+    padding: 16px 16px 7px;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  dialog.dialog-frame[open] .dialog-frame-header::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-start: 50%;
+    width: 34px;
+    height: 3px;
+    margin: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 36%, transparent);
+    transform: translateX(50%);
+  }
+  dialog.dialog-frame[open] .dialog-frame-body { padding: 16px 16px max(18px, env(safe-area-inset-bottom)); }
+  dialog.dialog-frame[open] .dialog-frame-body--flush { padding: 0 0 env(safe-area-inset-bottom); }
+}
