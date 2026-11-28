@@ -172,6 +172,28 @@ export async function ensureAdminProfile() {
   return refreshAdminProfile()
 }
 
+function acceptProfile(admin) {
+  adminProfile.value = admin
+  adminPermissions.value = permissionKeys(admin.effective_permissions)
+  validatedSession = session
+  profileValidatedAt = Date.now()
+}
+
+export async function saveOwnAdminName(name) {
+  const { data } = await authorizedAdminRequest('auth/me', { method: 'PATCH', body: { name } })
+  if (data?.id == null || String(data.id) !== String(adminProfile.value?.id) || typeof data.name !== 'string' || !Array.isArray(data.effective_permissions)) {
+    throw new AdminApiError('پاسخ ویرایش پروفایل کامل نیست.', { code: 'invalid_response' })
+  }
+  // A focus refresh started before this acknowledgement can contain the old name.
+  profileRequest = null
+  acceptProfile(data)
+}
+
+export async function changeOwnAdminPassword({ current_password, password, password_confirmation }) {
+  await authorizedAdminRequest('auth/password', { method: 'PATCH', body: { current_password, password, password_confirmation } })
+  clearAdminSession()
+}
+
 export async function refreshAdminProfile() {
   const token = currentAdminToken()
   if (!token) throw new AdminApiError('برای دسترسی به پنل وارد شوید.', { status: 401, code: 'unauthenticated' })
@@ -182,13 +204,12 @@ export async function refreshAdminProfile() {
   request.promise = readAdminProfile(token)
     .then(result => {
       if (currentAdminToken() !== token || session !== request.session) throw new AdminApiError('نشست مدیریت پایان یافته است.', { status: 401, code: 'session_ended' })
-      adminProfile.value = result.data
-      adminPermissions.value = permissionKeys(result.data.effective_permissions)
-      validatedSession = session
-      profileValidatedAt = Date.now()
+      if (profileRequest !== request) return { data: adminProfile.value, permissions: adminPermissions.value }
+      acceptProfile(result.data)
       return result
     })
     .catch(error => {
+      if (session === request.session && profileRequest !== request) return { data: adminProfile.value, permissions: adminPermissions.value }
       if (error instanceof AdminApiError && error.status === 401 && session === request.session) clearAdminSession()
       throw error
     })

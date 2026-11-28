@@ -33,6 +33,7 @@ onBeforeUnmount(() => dialog.value?.close())
     >
       <div class="dialog-frame-layout">
         <header class="dialog-frame-header">
+          <slot name="icon" />
           <h2 :id="`${id}-title`">
             {{ title }}
           </h2>

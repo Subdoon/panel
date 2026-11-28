@@ -14,6 +14,8 @@ import PermissionsPageSkeleton from '../permissions/PermissionsPageSkeleton.vue'
 import { canAccess } from '../../utils/permissions.js'
 import { directoryPermissions } from '../../services/permissions.js'
 import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
+import AdminProfileSkeleton from './AdminProfileSkeleton.vue'
+import BaseErrorState from '../base/BaseErrorState.vue'
 import ImagesLoading from '../images/ImagesLoading.vue'
 import { canManageAdmin } from '../../composables/useAdmins.js'
 import BasePageSkeleton from '../base/BasePageSkeleton.vue'
@@ -24,7 +26,7 @@ import { closeAnimatedDialog, showAnimatedDialog } from '../../services/dialogMo
 
 const route = useRoute()
 const router = useRouter()
-const { ready: pageReady } = useAdminPageAccess(route, router)
+const { ready: pageReady, profileError, retry } = useAdminPageAccess(route, router)
 const logoutPending = ref(false)
 const mobileMenu = ref(null)
 const menuTrigger = ref(null)
@@ -164,6 +166,13 @@ onBeforeUnmount(() => mobileMenu.value?.close())
           tabindex="-1"
         >
           <RouterView v-if="pageReady" />
+          <BaseErrorState
+            v-else-if="profileError"
+            :message="profileError.message"
+            :retryable="profileError.status !== 403"
+            @retry="retry"
+          />
+          <AdminProfileSkeleton v-else-if="route.name === 'admin-profile'" />
           <DashboardSkeleton v-else-if="route.name === 'dashboard'" />
           <PostEditorSkeleton v-else-if="route.meta.loadingLayout === 'post-editor'" />
           <BasePageSkeleton

@@ -4,10 +4,12 @@ import { adminLoginLocation, hasRouteAccess } from '../utils/adminRouteAccess.js
 
 export function useAdminPageAccess(route, router) {
   const ready = ref(false)
+  const profileError = ref(null)
   let generation = 0
 
-  watch(() => route.path, async () => {
+  async function checkAccess() {
     const current = ++generation
+    profileError.value = null
     const path = route.fullPath
     const meta = route.meta
     function allow() {
@@ -26,9 +28,12 @@ export function useAdminPageAccess(route, router) {
       await ensureAdminProfile()
       if (current === generation) allow()
     } catch (error) {
-      if (current === generation) router.replace(adminLoginLocation(path, error))
+      if (current !== generation) return
+      if (route.name === 'admin-profile' && error.status !== 401) profileError.value = error
+      else router.replace(adminLoginLocation(path, error))
     }
-  }, { immediate: true, flush: 'sync' })
+  }
+  watch(() => route.path, checkAccess, { immediate: true, flush: 'sync' })
 
   watch(adminPermissions, permissions => {
     if (ready.value && !hasRouteAccess(route.meta, permissions)) {
@@ -37,5 +42,5 @@ export function useAdminPageAccess(route, router) {
     }
   })
   onScopeDispose(() => { generation++ })
-  return { ready }
+  return { ready, profileError, retry: checkAccess }
 }

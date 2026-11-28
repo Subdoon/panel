@@ -104,6 +104,47 @@ test('late logout acknowledgement cannot clear a replacement account', async () 
   assert.equal(session.currentAdminToken(), 'new')
 })
 
+test('a saved self-profile replaces the cached identity even with an older refresh in flight', async () => {
+  session.activateAdminSession(login())
+  let finishRead
+  const updated = { ...admin, name: 'نام تازه' }
+  globalThis.fetch = (url, options) => {
+    assert.equal(url, '/api/admin/auth/me')
+    if (options.method === 'GET') return new Promise(resolve => { finishRead = resolve })
+    assert.equal(options.method, 'PATCH')
+    assert.deepEqual(JSON.parse(options.body), { name: updated.name })
+    return Promise.resolve(respond({ data: updated, message: 'ok' }))
+  }
+  const read = session.refreshAdminProfile()
+  await session.saveOwnAdminName(updated.name)
+  finishRead(respond({ data: admin }))
+  assert.equal((await read).data.name, updated.name)
+  assert.equal((await session.ensureAdminProfile()).data.name, updated.name)
+})
+
+test('self-password change ends only the acknowledged session and preserves it on rejection', async () => {
+  const body = { current_password: 'old-password', password: 'new-password', password_confirmation: 'new-password' }
+  session.activateAdminSession(login())
+  globalThis.fetch = async () => respond({ errors: { current_password: ['invalid'] } }, 422)
+  await assert.rejects(session.changeOwnAdminPassword(body), { status: 422 })
+  assert.equal(session.hasAdminSession(), true)
+  let finish
+  globalThis.fetch = () => new Promise(resolve => { finish = resolve })
+  const first = session.changeOwnAdminPassword(body)
+  session.activateAdminSession(login('replacement'))
+  finish(respond({ data: admin, message: 'ok' }))
+  await assert.rejects(first, { code: 'session_ended' })
+  assert.equal(session.currentAdminToken(), 'replacement')
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, '/api/admin/auth/password')
+    assert.equal(options.method, 'PATCH')
+    assert.deepEqual(JSON.parse(options.body), body)
+    return respond({ data: admin, message: 'ok' })
+  }
+  await session.changeOwnAdminPassword(body)
+  assert.equal(session.hasAdminSession(), false)
+})
+
 test('unsafe login return paths are rejected', () => {
   for (const path of ['//evil.test', '/\\evil.test', '/admin/login', '/\nmalformed', 'https://evil.test']) assert.equal(safeAdminRedirect(path), '/')
   assert.equal(safeAdminRedirect('/admin/profile?tab=details'), '/admin/profile?tab=details')
