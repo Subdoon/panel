@@ -1,0 +1,94 @@
+.contact-inbox {
+  display: grid;
+  grid-template-columns: clamp(292px, 32%, 396px) minmax(0, 1fr);
+  height: max(530px, calc(100dvh - 134px));
+  overflow: hidden;
+  border: 1px solid var(--control-border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--primary) 4%, transparent);
+}
+.inbox-list, .inbox-reader { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; }
+.inbox-list { border-inline-end: 1px solid var(--control-border); }
+.inbox-controls { display: grid; gap: 15px; padding: 20px 16px 14px; border-block-end: 1px solid var(--border); }
+.inbox-heading, .inbox-reader-label, .inbox-date, .inbox-sender, .inbox-pagination, .inbox-edit, .inbox-delete { display: flex; align-items: center; gap: 8px; }
+.inbox-heading h2 { font-size: 16px; font-weight: 700; }
+.inbox-heading-icon, .inbox-sender-icon, .inbox-row-icon { display: grid; place-items: center; flex: none; border-radius: 12px; }
+.inbox-heading-icon { width: 36px; height: 36px; background: var(--primary-light); color: var(--primary); }
+.inbox-heading-icon .iconsax-icon { width: 21px; height: 21px; }
+.inbox-count { padding: 2px 7px; border-radius: 7px; background: var(--surface-soft); color: var(--text-secondary); font-size: 11px; }
+.inbox-heading .base-refresh-button { margin-inline-start: auto; }
+.inbox-filters { display: flex; gap: 3px; padding: 4px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; }
+.inbox-filters button { flex: 1 1 auto; padding: 7px 3px; color: var(--text-secondary); border-radius: 8px; font-size: 11px; white-space: nowrap; }
+.inbox-filters [aria-pressed="true"] { background: var(--surface); color: var(--primary); font-weight: 700; box-shadow: 0 1px 5px color-mix(in srgb, var(--text) 12%, transparent); }
+.inbox-results, .inbox-reader-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+.inbox-rows { display: grid; gap: 4px; padding: 8px; }
+.inbox-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 15px 10px; border: 1px solid transparent; border-inline-start-width: 3px; border-radius: 14px; text-align: start; }
+.inbox-row:hover { background: var(--surface-soft); }
+.inbox-row[aria-current="true"] { border-color: color-mix(in srgb, var(--primary) 16%, transparent); border-inline-start-color: var(--primary); background: var(--primary-light); }
+.inbox-row-icon { width: 35px; height: 38px; background: var(--surface-soft); color: var(--muted); }
+.inbox-row[aria-current="true"] .inbox-row-icon { background: var(--surface); color: var(--primary); }
+.inbox-row-icon .iconsax-icon { width: 19px; height: 19px; }
+.inbox-row-copy { display: grid; flex: 1; min-width: 0; gap: 8px; }
+.inbox-row-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 650; text-align: start; }
+.inbox-row-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.inbox-row-meta time, .inbox-pagination { color: var(--text-secondary); font-size: 10px; }
+.contact-status { display: inline-flex; align-items: center; gap: 5px; width: max-content; border-radius: 7px; padding: 3px 7px; font-size: 10px; font-weight: 600; }
+.contact-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.contact-status--new { color: var(--primary); background: var(--primary-light); }
+.inbox-row[aria-current="true"] .contact-status--new { background: var(--surface); }
+.contact-status--in_progress { color: #875819; background: #fff3da; }
+.contact-status--resolved { color: #146b51; background: var(--success-bg); }
+[data-theme="dark"] .contact-status--in_progress { color: #efc479; background: #433620; }
+[data-theme="dark"] .contact-status--resolved { color: #82dcb6; }
+.inbox-pagination { justify-content: space-between; padding: 10px 16px; border-block-start: 1px solid var(--border); }
+.inbox-pagination button, .inbox-back { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--surface); color: var(--text-secondary); }
+.inbox-pagination .iconsax-icon, .inbox-back .iconsax-icon, .inbox-delete .iconsax-icon, .inbox-date .iconsax-icon { width: 16px; height: 16px; }
+.inbox-back { display: none; }
+.inbox-reader { background: var(--surface-soft); }
+.inbox-reader-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 24px clamp(18px, 3vw, 44px); background: var(--surface); border-block-end: 1px solid var(--control-border); }
+.inbox-reader-label { color: var(--primary); font-size: 11px; font-weight: 600; }
+.inbox-reader-label .iconsax-icon { width: 20px; height: 20px; }
+.inbox-reader-head > .contact-status { margin-inline-start: auto; }
+.inbox-reader-head h2 { width: 100%; overflow-wrap: anywhere; font-size: clamp(17px, 1.7vw, 23px); font-weight: 700; line-height: 1.9; }
+.inbox-date { gap: 6px; flex-wrap: wrap; color: var(--text-secondary); font-size: 11px; }
+.inbox-reader-scroll { padding: 24px clamp(18px, 3vw, 44px); }
+.inbox-sender { width: fit-content; max-width: 100%; gap: 11px; margin-block-end: 20px; }
+.inbox-sender-icon { width: 39px; height: 39px; background: var(--primary-light); color: var(--primary); }
+.inbox-sender-icon .iconsax-icon { width: 19px; height: 19px; }
+.inbox-sender > div { display: grid; min-width: 0; gap: 2px; font-size: 11px; color: var(--text-secondary); }
+.inbox-sender bdi { color: var(--text); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.inbox-body { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px clamp(16px, 2vw, 28px); }
+.inbox-body h3, .inbox-actions label { display: block; color: var(--text-secondary); font-size: 11px; font-weight: 600; }
+.inbox-body p { margin-block-start: 12px; color: var(--text); font-size: 14px; line-height: 2.25; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.inbox-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 16px clamp(18px, 3vw, 44px); border-block-start: 1px solid var(--control-border); background: var(--surface); }
+.inbox-actions label { margin-block-end: 6px; }
+.inbox-edit .base-select { min-width: 128px; }
+.inbox-edit .base-button { min-height: 44px; font-size: 12px; }
+.inbox-delete { min-height: 42px; padding-inline: 9px; margin-inline-start: auto; border-radius: 10px; color: var(--danger); font-size: 12px; }
+.inbox-delete:hover { background: var(--danger-bg); }
+.inbox-action-error { width: 100%; color: var(--danger); font-size: 12px; }
+.inbox-limited { color: var(--text-secondary); font-size: 12px; line-height: 2; }
+.inbox-placeholder { margin: auto; }
+.inbox-sk-list, .inbox-sk-reader { display: grid; align-content: start; gap: 17px; padding: 18px; }
+.inbox-sk-row { height: 58px; border-radius: 13px; }
+.inbox-sk-reader { padding: 26px; }
+.inbox-sk-title { width: 55%; height: 25px; margin-block-end: 16px; }
+.inbox-sk-line { height: 13px; width: 90%; }
+.inbox-sk-line:last-child { width: 60%; }
+@media (max-width: 900px) {
+  .contact-inbox { grid-template-columns: minmax(0, 1fr); height: max(480px, calc(100dvh - 122px)); border-radius: 18px; }
+  .inbox-list { border: 0; }
+  .contact-inbox:not(.has-selection) > .inbox-reader, .contact-inbox.has-selection > .inbox-list, .contact-inbox.inbox-skeleton > .inbox-sk-reader { display: none; }
+  .inbox-back { display: grid; }
+  .inbox-reader-head { padding: 16px; gap: 10px; }
+  .inbox-reader-head h2 { font-size: 18px; }
+  .inbox-reader-scroll, .inbox-actions { padding: 16px; }
+  .inbox-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding-block-start: 8px; }
+  .inbox-actions form { display: contents; }
+  .inbox-actions label { grid-row: 1; margin: 0; }
+  .inbox-actions .inbox-delete { grid-column: 2; grid-row: 1; min-height: 40px; }
+  .inbox-edit, .inbox-action-error { grid-column: 1 / -1; }
+  .inbox-edit .base-select { flex: 1; }
+  .inbox-edit .base-button { white-space: nowrap; }
+}

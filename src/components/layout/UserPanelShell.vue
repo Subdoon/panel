@@ -8,6 +8,7 @@ import UserSidebar from './UserSidebar.vue'
 import BlogPageSkeleton from '../blog/BlogPageSkeleton.vue'
 import PostEditorSkeleton from '../posts/PostEditorSkeleton.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
+import InboxSkeleton from '../contact/InboxSkeleton.vue'
 import CatalogRouteSkeleton from '../catalog/CatalogRouteSkeleton.vue'
 import PermissionsPageSkeleton from '../permissions/PermissionsPageSkeleton.vue'
 import { canAccess } from '../../utils/permissions.js'
@@ -178,6 +179,7 @@ onBeforeUnmount(() => mobileMenu.value?.close())
             :layout="route.meta.loadingLayout"
           />
           <SettingsSkeleton v-else-if="route.meta.loadingLayout === 'settings'" />
+          <InboxSkeleton v-else-if="route.meta.loadingLayout === 'inbox'" />
           <PermissionsPageSkeleton
             v-else-if="route.meta.loadingLayout === 'permissions'"
             :stats="canAccess(adminPermissions, directoryPermissions.stats)"

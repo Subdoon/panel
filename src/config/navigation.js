@@ -4,11 +4,13 @@ import { settingsRouteMeta } from './settings.js'
 import { adminManagementPermissions, roleRouteMeta } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
 import { catalogNavigation } from './catalog.js'
+import { contactRouteMeta } from '../services/contactMessages.js'
 import { blogNavigationItems } from './blogNavigation.js'
 
 export const navigationSections = [
   { key: 'main', items: [
     { path: '/', label: 'پیشخوان', icon: 'category' },
+    { path: '/contact-messages', label: contactRouteMeta.title, icon: 'messages', meta: contactRouteMeta },
     { path: '/posts', label: 'پست‌ها', icon: 'video-play', meta: { requiredPermission: 'GET /api/admin/posts' } },
   ] },
   { key: 'media', label: 'رسانه‌ها', icon: 'gallery', items: [
