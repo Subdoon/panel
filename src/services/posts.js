@@ -70,6 +70,15 @@ export async function createPostFromImdb(values, { signal } = {}) {
   return result
 }
 
+export const refreshPostSubtitlesPermission = 'POST /api/admin/posts/{post}/subtitles/refresh'
+
+export async function refreshPostSubtitles(postId, { signal } = {}) {
+  if (!id(postId)) throw new Error('شناسه پست معتبر نیست.')
+  const result = await authorizedAdminRequest(`posts/${postId}/subtitles/refresh`, { method: 'POST', signal })
+  if (typeof result.message !== 'string' || !result.message.trim()) invalidResponse()
+  return result
+}
+
 export const refreshPostPermission = 'POST /api/admin/posts/{post}/refresh-from-imdb'
 export async function refreshPostFromImdb(postId, imdbId, { signal } = {}) {
   if (!id(postId)) throw new Error('شناسه پست معتبر نیست.')

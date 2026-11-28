@@ -14,6 +14,7 @@ import PostEditorSkeleton from '../components/posts/PostEditorSkeleton.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import PostEngagement from '../components/posts/PostEngagement.vue'
 import PostSeasonsPanel from '../components/posts/PostSeasonsPanel.vue'
+import PostSubtitleRefresh from '../components/posts/PostSubtitleRefresh.vue'
 import PostVisual from '../components/posts/PostVisual.vue'
 import PostStatusBadge from '../components/posts/PostStatusBadge.vue'
 import PostRelationField from '../components/posts/PostRelationField.vue'
@@ -27,6 +28,7 @@ import { formatApiDateTime } from '../utils/dates.js'
 import { canAccess } from '../utils/permissions.js'
 import { adminPermissions } from '../services/adminSession.js'
 import { seasonPermissions } from '../services/postSeasons.js'
+import { refreshPostSubtitlesPermission } from '../services/posts.js'
 import '../styles/management.css'
 import '../styles/post-editor.css'
 import '../styles/post-cast.css'
@@ -758,6 +760,12 @@ async function refresh() {
           >
             مدیریت فصل‌های زیرنویس
           </BaseButton>
+          <PostSubtitleRefresh
+            v-if="original && canAccess(adminPermissions, refreshPostSubtitlesPermission)"
+            :key="original.id"
+            :post-id="original.id"
+            :disabled="pending"
+          />
           <BaseCard
             v-if="canRefresh"
             class="editor-imdb-action"
