@@ -13,6 +13,9 @@ import { blogRoutes } from './blog.js'
 const routes = [
   ...blogRoutes,
   ...catalogRoutes,
+  { path: '/comments', name: 'comments', component: () => import('../pages/CommentsPage.vue'), meta: { title: 'دیدگاه‌های پست‌ها', subtitle: 'بررسی و پاسخ به دیدگاه‌های فیلم‌ها و سریال‌ها', requiredPermission: 'GET /api/admin/comments', loadingLayout: 'comments' } },
+  { path: '/comments/create', name: 'comment-create', component: () => import('../pages/CommentEditorPage.vue'), meta: { title: 'ثبت دیدگاه مدیر', subtitle: 'نوشتن دیدگاه برای فیلم یا سریال', requiredPermission: 'POST /api/admin/comments', loadingLayout: 'comment-editor' } },
+  { path: '/comments/:commentId/edit', name: 'comment-edit', component: () => import('../pages/CommentEditorPage.vue'), meta: { title: 'جزئیات دیدگاه', subtitle: 'بررسی متن، امتیاز و وضعیت انتشار دیدگاه', requiredPermission: 'GET /api/admin/comments/{comment}', loadingLayout: 'comment-editor' } },
   { path: '/subsource/keys', name: 'subsource-keys', component: () => import('../pages/SubSourceKeysPage.vue'), meta: keysMeta },
   { path: '/subsource/sync', name: 'subsource-sync', component: () => import('../pages/SubSourceSyncPage.vue'), meta: syncMeta },
   { path: '/contact-messages', name: 'contact-messages', component: () => import('../pages/ContactMessagesPage.vue'), meta: contactRouteMeta },

@@ -12,6 +12,7 @@ export const navigationSections = [
     { path: '/', label: 'پیشخوان', icon: 'category' },
     { path: '/contact-messages', label: contactRouteMeta.title, icon: 'messages', meta: contactRouteMeta },
     { path: '/posts', label: 'پست‌ها', icon: 'video-play', meta: { requiredPermission: 'GET /api/admin/posts' } },
+    { path: '/comments', label: 'دیدگاه‌های پست‌ها', icon: 'message-text', meta: { requiredPermission: 'GET /api/admin/comments' } },
   ] },
   { key: 'media', label: 'رسانه‌ها', icon: 'gallery', items: [
     { path: '/images', label: 'کتابخانه تصاویر', icon: 'gallery', meta: imageLibraryMeta },

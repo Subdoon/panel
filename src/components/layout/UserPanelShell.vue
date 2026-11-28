@@ -6,6 +6,7 @@ import BaseButton from '../base/BaseButton.vue'
 import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
 import BlogPageSkeleton from '../blog/BlogPageSkeleton.vue'
+import CommentsSkeleton from '../comments/CommentsSkeleton.vue'
 import PostEditorSkeleton from '../posts/PostEditorSkeleton.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
 import InboxSkeleton from '../contact/InboxSkeleton.vue'
@@ -175,6 +176,10 @@ onBeforeUnmount(() => mobileMenu.value?.close())
           <AdminProfileSkeleton v-else-if="route.name === 'admin-profile'" />
           <DashboardSkeleton v-else-if="route.name === 'dashboard'" />
           <PostEditorSkeleton v-else-if="route.meta.loadingLayout === 'post-editor'" />
+          <CommentsSkeleton
+            v-else-if="['comments', 'comment-editor'].includes(route.meta.loadingLayout)"
+            :editor="route.meta.loadingLayout === 'comment-editor'"
+          />
           <BasePageSkeleton
             v-else-if="route.name === 'posts' || route.name === 'roles'"
             layout="list"
