@@ -7,6 +7,7 @@ import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
 import AdminsPageSkeleton from '../admins/AdminsPageSkeleton.vue'
+import ImagesLoading from '../images/ImagesLoading.vue'
 import { canManageAdmin } from '../../composables/useAdmins.js'
 import BasePageSkeleton from '../base/BasePageSkeleton.vue'
 import { useAdminPageAccess } from '../../composables/useAdminPageAccess.js'
@@ -160,6 +161,7 @@ onBeforeUnmount(() => mobileMenu.value?.close())
             v-else-if="route.meta.loadingLayout === 'admins'"
             :stats="canManageAdmin('stats')"
           />
+          <ImagesLoading v-else-if="route.meta.loadingLayout === 'images'" />
           <BasePageSkeleton
             v-else
             layout="details"

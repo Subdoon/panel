@@ -3,8 +3,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { brandedDescription, brandedTitle } from '../config/branding.js'
 import { hasAdminSession } from '../services/adminSession.js'
 import { adminManagementPermissions } from '../services/admins.js'
+import { imageLibraryMeta } from '../services/images.js'
 
 const routes = [
+  { path: '/images', name: 'images', component: () => import('../pages/ImagesPage.vue'), meta: imageLibraryMeta },
   { path: '/admin/login', name: 'admin-login', component: () => import('../pages/AdminLoginPage.vue'), meta: { layout: 'auth', title: 'ورود مدیران', subtitle: 'ورود به پنل مدیریت ساب‌دون' } },
   { path: '/', name: 'dashboard', component: () => import('../pages/DashboardPage.vue'), meta: { title: 'پیشخوان', subtitle: 'پنل مدیریت ساب‌دون' } },
   { path: '/settings', name: 'settings', component: () => import('../pages/SettingsPage.vue'), meta: settingsRouteMeta },

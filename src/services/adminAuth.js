@@ -13,8 +13,8 @@ export class AdminApiError extends Error {
   }
 }
 
-export async function adminRequest(path, { method = 'GET', body, token, signal, integerFields = [] } = {}) {
-  const headers = { Accept: 'application/json' }
+export async function adminRequest(path, { method = 'GET', body, token, signal, integerFields = [], responseType = 'json' } = {}) {
+  const headers = { Accept: responseType === 'webp' ? 'image/webp, application/json' : 'application/json' }
   const multipart = typeof FormData !== 'undefined' && body instanceof FormData
   if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
@@ -27,6 +27,12 @@ export async function adminRequest(path, { method = 'GET', body, token, signal, 
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new AdminApiError('ارتباط با سرور برقرار نشد. اتصال و نشانی API را بررسی کنید.', { code: 'network_error' })
+  }
+  if (response.ok && responseType === 'webp') {
+    if (response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'image/webp') {
+      throw new AdminApiError('پاسخ سرور یک تصویر WebP معتبر نیست.', { code: 'invalid_response' })
+    }
+    return response.blob()
   }
   let payload
   try { payload = parseIntegerJson(await response.text()) } catch { /* Non-JSON errors use safe localized messages. */ }
