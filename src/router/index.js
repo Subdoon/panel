@@ -1,3 +1,4 @@
+import { subtitleActivityMeta } from '../services/subtitleActivity.js'
 import { keysMeta, syncMeta } from '../config/subSource.js'
 import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from '../config/settings.js'
@@ -11,6 +12,7 @@ import { contactRouteMeta } from '../services/contactMessages.js'
 import { blogRoutes } from './blog.js'
 
 const routes = [
+  { path: '/subtitle-activity', name: 'subtitle-activity', component: () => import('../pages/SubtitleActivityPage.vue'), meta: subtitleActivityMeta },
   ...blogRoutes,
   ...catalogRoutes,
   { path: '/comments', name: 'comments', component: () => import('../pages/CommentsPage.vue'), meta: { title: 'دیدگاه‌های پست‌ها', subtitle: 'بررسی و پاسخ به دیدگاه‌های فیلم‌ها و سریال‌ها', requiredPermission: 'GET /api/admin/comments', loadingLayout: 'comments' } },

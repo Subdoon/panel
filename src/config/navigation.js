@@ -1,3 +1,4 @@
+import { subtitleActivityMeta } from '../services/subtitleActivity.js'
 import { subSourceNavigation } from './subSource.js'
 import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from './settings.js'
@@ -10,6 +11,7 @@ import { blogNavigationItems } from './blogNavigation.js'
 export const navigationSections = [
   { key: 'main', items: [
     { path: '/', label: 'پیشخوان', icon: 'category' },
+    { path: '/subtitle-activity', label: subtitleActivityMeta.title, icon: 'chart-2', meta: subtitleActivityMeta },
     { path: '/contact-messages', label: contactRouteMeta.title, icon: 'messages', meta: contactRouteMeta },
     { path: '/posts', label: 'پست‌ها', icon: 'video-play', meta: { requiredPermission: 'GET /api/admin/posts' } },
     { path: '/comments', label: 'دیدگاه‌های پست‌ها', icon: 'message-text', meta: { requiredPermission: 'GET /api/admin/comments' } },
