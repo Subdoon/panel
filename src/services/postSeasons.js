@@ -14,6 +14,7 @@ const episodeList = values => Array.isArray(values) && values.every(Number.isSaf
 function validSeason(row) {
   return row && Number.isSafeInteger(row.number) && row.number >= 0
     && statuses.includes(row.automatic) && statuses.includes(row.effective) && ['auto', 'open', 'ended'].includes(row.override)
+    && (row.checked_at === null || typeof row.checked_at === 'string')
     && episodeList(row.expected_episodes) && row.coverage && typeof row.coverage === 'object'
     && Object.values(row.coverage).every(episodeList)
 }
@@ -24,9 +25,9 @@ export async function readPostSeasons(postId, signal) {
   if (!Array.isArray(result.data) || !result.data.every(validSeason)) invalid()
   return result
 }
-export async function updateSeason(postId, number, body) {
-  if (!Number.isSafeInteger(number) || number < 0) throw new Error('شمارهٔ فصل معتبر نیست.')
-  const result = await authorizedAdminRequest(`${path(postId)}/${number}`, { method: 'PATCH', body })
+export async function updateSeason(postId, number, body, signal) {
+  if (!Number.isSafeInteger(number) || number < 0 || number > 65535) throw new Error('شمارهٔ فصل معتبر نیست.')
+  const result = await authorizedAdminRequest(`${path(postId)}/${number}`, { method: 'PATCH', body, signal })
   if (!validSeason(result.data) || result.data.number !== number || typeof result.message !== 'string') invalid()
   return result.data
 }

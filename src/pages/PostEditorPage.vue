@@ -13,7 +13,7 @@ import BaseErrorState from '../components/base/BaseErrorState.vue'
 import PostEditorSkeleton from '../components/posts/PostEditorSkeleton.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import PostEngagement from '../components/posts/PostEngagement.vue'
-import PostSeasonsDialog from '../components/posts/PostSeasonsDialog.vue'
+import PostSeasonsPanel from '../components/posts/PostSeasonsPanel.vue'
 import PostVisual from '../components/posts/PostVisual.vue'
 import PostStatusBadge from '../components/posts/PostStatusBadge.vue'
 import PostRelationField from '../components/posts/PostRelationField.vue'
@@ -26,6 +26,7 @@ import { postNumber, postStatuses, postTypes } from '../utils/posts.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import { canAccess } from '../utils/permissions.js'
 import { adminPermissions } from '../services/adminSession.js'
+import { seasonPermissions } from '../services/postSeasons.js'
 import '../styles/management.css'
 import '../styles/post-editor.css'
 import '../styles/post-cast.css'
@@ -36,7 +37,21 @@ const seasonPending = ref(false)
 const pending = computed(() => saving.value || seasonPending.value)
 const { leaveOpen, resolveLeave } = useDraftGuard(dirty, pending)
 const section = ref('identity'), form = ref(null)
-const sections = [{ key: 'identity', label: 'اطلاعات اصلی', icon: 'monitor' }, { key: 'story', label: 'داستان و جزئیات', icon: 'note-text' }, { key: 'media', label: 'تصاویر', icon: 'gallery' }, { key: 'relations', label: 'دسته‌بندی و عوامل', icon: 'category' }, { key: 'seo', label: 'سئو و اطلاع‌رسانی', icon: 'global' }]
+const canSeeSeasons = computed(() => ['tv_show', 'mini_series'].includes(original.value?.post_type) && canAccess(adminPermissions.value, seasonPermissions.list))
+const sections = computed(() => [
+  { key: 'identity', label: 'اطلاعات اصلی', icon: 'monitor' },
+  { key: 'story', label: 'داستان و جزئیات', icon: 'note-text' },
+  ...(canSeeSeasons.value ? [{ key: 'seasons', label: 'فصل‌ها و زیرنویس', icon: 'task' }] : []),
+  { key: 'media', label: 'تصاویر', icon: 'gallery' },
+  { key: 'relations', label: 'دسته‌بندی و عوامل', icon: 'category' },
+  { key: 'seo', label: 'سئو و اطلاع‌رسانی', icon: 'global' },
+])
+watch(canSeeSeasons, visible => { if (!visible && section.value === 'seasons') section.value = 'identity' })
+async function openSeasons() {
+  section.value = 'seasons'
+  await nextTick()
+  form.value?.querySelector('[aria-controls="editor-seasons"]')?.focus()
+}
 const mediaFields = [{ key: 'thumbnail_path', collection: 'post_thumbnail', label: 'پوستر محتوا', hint: 'تصویر عمودی برای کارت‌ها و فهرست‌ها' }, { key: 'cover_path', collection: 'post_cover', label: 'کاور محتوا', hint: 'تصویر عریض برای معرفی محتوا' }]
 const canFlags = computed(() => canSave.value && canAccess(adminPermissions.value, 'PATCH /api/admin/posts/{post}'))
 const minuteInput = ref('')
@@ -151,6 +166,13 @@ async function refresh() {
             :disabled="pending"
             class="editor-fieldset"
           >
+            <PostSeasonsPanel
+              v-if="canSeeSeasons && section === 'seasons'"
+              id="editor-seasons"
+              :key="postId"
+              :post-id="postId"
+              @pending="seasonPending = $event"
+            />
             <section
               v-show="section === 'identity'"
               id="editor-identity"
@@ -728,12 +750,14 @@ async function refresh() {
             v-if="postId"
             :post-id="postId"
           />
-          <PostSeasonsDialog
-            v-if="postId && original?.post_type !== 'movie'"
-            :key="postId"
-            :post-id="postId"
-            @pending="seasonPending = $event"
-          />
+          <BaseButton
+            v-if="canSeeSeasons && section !== 'seasons'"
+            variant="secondary"
+            :disabled="pending"
+            @click="openSeasons"
+          >
+            مدیریت فصل‌های زیرنویس
+          </BaseButton>
           <BaseCard
             v-if="canRefresh"
             class="editor-imdb-action"
