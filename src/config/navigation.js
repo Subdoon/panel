@@ -1,3 +1,4 @@
+import { subSourceNavigation } from './subSource.js'
 import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from './settings.js'
 import { adminManagementPermissions, roleRouteMeta } from '../services/admins.js'
@@ -13,6 +14,7 @@ export const navigationSections = [
     { path: '/images', label: 'کتابخانه تصاویر', icon: 'gallery', meta: imageLibraryMeta },
   ] },
   catalogNavigation,
+  subSourceNavigation,
   { key: 'management', label: 'مدیریت دسترسی', icon: 'shield-tick', items: [
     { path: '/permissions', label: 'دسترسی‌ها', icon: 'shield-tick', meta: permissionDirectoryMeta },
     { path: '/roles', label: roleRouteMeta.title, icon: 'profile-2user-bulk', meta: roleRouteMeta },

@@ -1,0 +1,25 @@
+.subsource-keys { min-inline-size: 0; }
+.subsource-keys .posts-library-heading { flex-wrap: wrap; }
+.subsource-note, .subsource-rows, .subsource-sync { padding: 0 24px 24px; }
+.subsource-note, .subsource-form p { color: var(--text-secondary); font-size: 12px; line-height: 2; }
+.subsource-rows, .subsource-form { display: grid; gap: 16px; }
+.subsource-row-placeholder { height: 76px; }
+.subsource-table tbody th { min-width: 130px; width: auto; overflow-wrap: anywhere; }
+.subsource-table td { white-space: nowrap; }
+.subsource-table progress { display: block; width: 88px; height: 5px; margin-block: 6px; accent-color: var(--primary); }
+.subsource-mask, .subsource-detail { display: block; margin-block-start: 5px; color: var(--muted); font-size: 10px; }
+.subsource-badge { display: inline-flex; padding: 3px 9px; border-radius: 8px; background: var(--surface-soft); color: var(--text-secondary); }
+.subsource-badge.is-enabled { color: var(--success); background: var(--success-bg); }
+.subsource-badge.is-blocked { color: var(--danger); background: var(--danger-bg); }
+.subsource-form .admin-confirm-actions { margin-block-start: 0; }
+.subsource-form .subsource-error, .subsource-error { color: var(--danger); }
+.subsource-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
+.subsource-times { margin-block-start: 20px; }
+.subsource-times > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-block-start: 1px solid var(--border); padding-block: 14px; font-size: 12px; }
+.subsource-times dt { color: var(--text-secondary); }
+.subsource-number-placeholder { height: 30px; width: 44px; }
+.subsource-date-placeholder { height: 16px; width: 112px; }
+@media (max-width: 640px) {
+  .subsource-sync, .subsource-rows, .subsource-note { padding: 0 16px 16px; }
+  .subsource-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

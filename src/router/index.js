@@ -1,3 +1,4 @@
+import { keysMeta, syncMeta } from '../config/subSource.js'
 import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from '../config/settings.js'
 import { createRouter, createWebHistory } from 'vue-router'
@@ -9,6 +10,8 @@ import { catalogRoutes } from '../config/catalog.js'
 
 const routes = [
   ...catalogRoutes,
+  { path: '/subsource/keys', name: 'subsource-keys', component: () => import('../pages/SubSourceKeysPage.vue'), meta: keysMeta },
+  { path: '/subsource/sync', name: 'subsource-sync', component: () => import('../pages/SubSourceSyncPage.vue'), meta: syncMeta },
   { path: '/posts', name: 'posts', component: () => import('../pages/PostsPage.vue'), meta: { title: 'پست‌ها', subtitle: 'مدیریت آرشیو فیلم‌ها و سریال‌های ساب‌دون', requiredPermission: 'GET /api/admin/posts', loadingLayout: 'list' } },
   { path: '/posts/create', name: 'post-create', component: () => import('../pages/PostEditorPage.vue'), meta: { title: 'پست جدید', subtitle: 'افزودن فیلم یا سریال به آرشیو', requiredPermission: 'POST /api/admin/posts', loadingLayout: 'post-editor' } },
   { path: '/posts/:postId/edit', name: 'post-edit', component: () => import('../pages/PostEditorPage.vue'), meta: { title: 'مدیریت پست', subtitle: 'مشخصات، عوامل و وضعیت انتشار', requiredPermission: 'GET /api/admin/posts/{post}', loadingLayout: 'post-editor' } },
