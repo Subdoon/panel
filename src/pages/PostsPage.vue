@@ -19,6 +19,7 @@ import PostStatusBadge from '../components/posts/PostStatusBadge.vue'
 import PostsFilters from '../components/posts/PostsFilters.vue'
 import PostDetailsDialog from '../components/posts/PostDetailsDialog.vue'
 import { usePosts } from '../composables/usePosts.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import { postNumber, postYear, postTitle, postTypeLabel, postTypes, postStatuses, postSortLabel } from '../utils/posts.js'
 import { paginationItems } from '../utils/pagination.js'
@@ -27,6 +28,7 @@ import '../styles/management.css'
 
 const router = useRouter()
 const { list, stats, filters, queryError, chips, can, apply, reset, sortBy, changePage, removeChip, refresh, load } = usePosts(useRoute(), router)
+usePageLoading(() => list.loading || stats.loading)
 const view = ref('list'), selectedPost = ref(null), imdbDialogOpen = ref(false)
 const canManage = computed(() => can('show'))
 const typeTabs = [{ value: '', label: 'همه پست‌ها', icon: 'category' }, ...postTypes]

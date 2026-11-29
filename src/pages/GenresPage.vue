@@ -18,6 +18,7 @@ import PostVisual from '../components/posts/PostVisual.vue'
 import GenreStats from '../components/genres/GenreStats.vue'
 import GenreListSkeleton from '../components/genres/GenreListSkeleton.vue'
 import { useCatalogList } from '../composables/useCatalogList.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { genreCatalog } from '../services/catalog.js'
 import { genreNumber as number, genrePageSizes, genreSortFields } from '../utils/genres.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -25,6 +26,7 @@ import '../styles/management.css'
 import '../styles/posts.css'
 import '../styles/genres.css'
 const { list, stats, filters, local, sort, visible, allowed, load, loadStats, search, resize, reset, sortBy } = useCatalogList(genreCatalog)
+usePageLoading(() => list.loading || stats.loading)
 const expanded = ref(false)
 const localActive = computed(() => Boolean(local.name || local.slug))
 const hasFilters = computed(() => Boolean(filters.q || localActive.value || filters.page > 1))

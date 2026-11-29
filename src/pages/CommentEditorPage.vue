@@ -20,6 +20,7 @@ import CommentsSkeleton from '../components/comments/CommentsSkeleton.vue'
 import { useCommentEditor } from '../composables/useCommentEditor.js'
 import { useCommentModeration } from '../composables/useCommentModeration.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { commentStatuses, commentRatings, commentNumber as number, commentAuthor, commentId } from '../utils/comments.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -27,6 +28,7 @@ import '../styles/comments.css'
 
 const route = useRoute(), router = useRouter()
 const { original, replyParent, draft, state, pending, commentIdValue, dirty, canSave, returnQuery, allowed, load, save } = useCommentEditor(route, router)
+usePageLoading(() => state.loading)
 const form = ref(null), deleted = ref(false), replyDialog = ref(null)
 const locked = computed(() => Boolean(commentId(draft.value.parent_id)) && (!original.value || original.value.admin_id !== null))
 watch(locked, value => { if (value && canSave.value) draft.value.status = 'approved' })

@@ -16,6 +16,7 @@ import AdminPagination from '../components/admins/AdminPagination.vue'
 import LanguageStats from '../components/languages/LanguageStats.vue'
 import LanguageListSkeleton from '../components/languages/LanguageListSkeleton.vue'
 import { useLanguages } from '../composables/useLanguages.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { languageNumber as number, languagePageSizes, languageSortFields } from '../utils/languages.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -23,6 +24,7 @@ import '../styles/posts.css'
 import '../styles/languages.css'
 
 const { list, stats, filters, sort, visible, returnQuery, allowed, load, loadStats, search, resize, changePage, sortBy, changeSort, changeDirection, reset } = useLanguages(useRoute(), useRouter())
+usePageLoading(() => list.loading || stats.loading)
 const filtered = computed(() => Boolean(filters.q || filters.page > 1))
 const editLink = item => ({ name: 'language-edit', params: { languageId: String(item.id) }, query: returnQuery.value })
 const actionLabel = computed(() => allowed('update') ? 'ویرایش' : 'مشاهده')

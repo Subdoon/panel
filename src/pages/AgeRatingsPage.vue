@@ -17,6 +17,7 @@ import AdminPagination from '../components/admins/AdminPagination.vue'
 import AgeRatingStats from '../components/age-ratings/AgeRatingStats.vue'
 import AgeRatingListSkeleton from '../components/age-ratings/AgeRatingListSkeleton.vue'
 import { useCatalogList } from '../composables/useCatalogList.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { ageRatingCatalog } from '../services/catalog.js'
 import { ageRatingNumber as number, ageRatingPageSizes, ageRatingSortFields } from '../utils/ageRatings.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -24,6 +25,7 @@ import '../styles/management.css'
 import '../styles/posts.css'
 import '../styles/age-ratings.css'
 const { list, stats, filters, local, sort, visible, allowed, load, loadStats, search, resize, reset, sortBy } = useCatalogList(ageRatingCatalog)
+usePageLoading(() => list.loading || stats.loading)
 const expanded = ref(false)
 const localActive = computed(() => Boolean(local.name || local.slug))
 const hasFilters = computed(() => Boolean(filters.q || localActive.value || filters.page > 1))

@@ -6,6 +6,7 @@ import BaseIcon from '../components/base/BaseIcon.vue'
 import BaseRefreshButton from '../components/base/BaseRefreshButton.vue'
 import BaseSkeleton from '../components/base/BaseSkeleton.vue'
 import { useAdminRegion } from '../composables/useAdminRegion.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { syncMeta } from '../config/subSource.js'
 import { adminPermissions } from '../services/adminSession.js'
 import { fetchSync } from '../services/subSource.js'
@@ -16,6 +17,7 @@ import '../styles/subsource.css'
 
 const allowed = () => canAccess(adminPermissions.value, syncMeta.requiredPermission)
 const { state, load } = useAdminRegion(fetchSync, allowed)
+usePageLoading(() => state.loading)
 watch(allowed, load, { immediate: true })
 const number = new Intl.NumberFormat('fa-IR').format
 const metrics = [

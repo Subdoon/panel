@@ -16,6 +16,7 @@ import AdminPagination from '../components/admins/AdminPagination.vue'
 import StreamingChannelStats from '../components/streaming-channels/StreamingChannelStats.vue'
 import StreamingChannelListSkeleton from '../components/streaming-channels/StreamingChannelListSkeleton.vue'
 import { useCatalogList } from '../composables/useCatalogList.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { channelCatalog } from '../services/catalog.js'
 import { channelNumber as number, channelPageSizes, channelSortFields } from '../utils/streamingChannels.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -24,6 +25,7 @@ import '../styles/posts.css'
 import '../styles/streaming-channels.css'
 
 const { list, stats, filters, sort, visible, allowed, load, loadStats, search, resize, reset, sortBy } = useCatalogList(channelCatalog)
+usePageLoading(() => list.loading || stats.loading)
 const editable = computed(() => allowed('update') || allowed('createSeo') || allowed('updateSeo'))
 const filtered = computed(() => Boolean(filters.q || filters.page > 1))
 const destination = channel => ({ name: 'streaming-channel-edit', params: { streamingChannelId: String(channel.id) } })

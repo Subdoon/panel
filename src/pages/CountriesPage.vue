@@ -16,6 +16,7 @@ import AdminPagination from '../components/admins/AdminPagination.vue'
 import CountryStats from '../components/countries/CountryStats.vue'
 import CountryListSkeleton from '../components/countries/CountryListSkeleton.vue'
 import { useCatalogList } from '../composables/useCatalogList.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { countryCatalog } from '../services/catalog.js'
 import { countryNumber as number, countryPageSizes, countrySortFields } from '../utils/countries.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -24,6 +25,7 @@ import '../styles/posts.css'
 import '../styles/countries.css'
 
 const { list, stats, filters, sort, visible, allowed, load, loadStats, search, resize, reset, sortBy } = useCatalogList(countryCatalog)
+usePageLoading(() => list.loading || stats.loading)
 const editable = computed(() => ['update', 'createSeo', 'updateSeo'].some(allowed))
 const actionLabel = computed(() => editable.value ? 'ویرایش کشور' : 'مشاهده کشور')
 const editRoute = country => ({ name: 'country-edit', params: { countryId: String(country.id) } })

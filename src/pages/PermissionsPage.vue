@@ -16,6 +16,7 @@ import PermissionsListSkeleton from '../components/permissions/PermissionsListSk
 import PermissionMethodBadge from '../components/permissions/PermissionMethodBadge.vue'
 import PermissionEditorDialog from '../components/permissions/PermissionEditorDialog.vue'
 import { usePermissions } from '../composables/usePermissions.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { paginationItems } from '../utils/pagination.js'
 import { permissionMethods, permissionSortFields } from '../utils/permissionDirectory.js'
 import { adminManagementPermissions } from '../services/admins.js'
@@ -26,6 +27,7 @@ import '../styles/management.css'
 import '../styles/permissions.css'
 
 const { list, stats, filters, queryError, method, sort, visible, can, load, loadStats, refresh, setFilter, reset, changePage, sortBy } = usePermissions(useRoute(), useRouter())
+usePageLoading(() => list.loading || stats.loading)
 const canManageAdmins = computed(() => canAccess(adminPermissions.value, adminManagementPermissions.list))
 const editing = ref(null)
 const number = value => new Intl.NumberFormat('fa-IR').format(value)

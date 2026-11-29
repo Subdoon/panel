@@ -16,12 +16,14 @@ import AdminPagination from '../components/admins/AdminPagination.vue'
 import AdminsLoading from '../components/admins/AdminsLoading.vue'
 import RoleDialog from '../components/roles/RoleDialog.vue'
 import { canManageRole, useRoles } from '../composables/useRoles.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { toPersianDigits } from '../utils/digits.js'
 import '../styles/posts.css'
 import '../styles/management.css'
 import '../styles/admins.css'
 
 const { list, rows, search, load, page, perPage, changePage, removing, pending, remove, afterMutation } = useRoles(useRoute(), useRouter())
+usePageLoading(() => list.loading)
 const target = ref(null)
 const mode = ref('')
 const sizes = [15, 30, 50, 100].map(value => ({ value: String(value), label: toPersianDigits(value) }))

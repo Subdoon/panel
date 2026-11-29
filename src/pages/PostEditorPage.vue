@@ -22,6 +22,7 @@ import PostCastField from '../components/posts/PostCastField.vue'
 import { usePostEditor } from '../composables/usePostEditor.js'
 import { usePostCatalog } from '../composables/usePostCatalog.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { postFlagOptions, postRelationOptions, streamingStatuses, streamingDays, runtimeMinutes, runtimeSeconds, postKeywords } from '../utils/postEditor.js'
 import { postNumber, postStatuses, postTypes } from '../utils/posts.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -34,6 +35,7 @@ import '../styles/post-editor.css'
 import '../styles/post-cast.css'
 
 const { original, draft, dirty, pending: saving, refreshing, state, canCore, canAge, canRelation, canSave, canRefresh, postId, load, save, refreshFromImdb } = usePostEditor(useRoute(), useRouter())
+usePageLoading(() => state.loading)
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const seasonPending = ref(false)
 const pending = computed(() => saving.value || seasonPending.value)

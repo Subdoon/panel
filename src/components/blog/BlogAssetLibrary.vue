@@ -9,12 +9,14 @@ import BlogAssetImage from './BlogAssetImage.vue'
 import BlogPagination from './BlogPagination.vue'
 import BlogAssetDetails from './BlogAssetDetails.vue'
 import { useBlogAccess, useBlogList } from '../../composables/useBlog.js'
+import { usePageLoading } from '../../composables/usePageLoading.js'
 import { toPersianDigits as num } from '../../utils/digits.js'
-defineProps({ selectable: Boolean })
+const props = defineProps({ selectable: Boolean })
 defineEmits(['select'])
 const can = useBlogAccess(), query = ref('')
 const detail = ref(null)
 const { rows, meta, filters, loading, error, pageSize, load } = useBlogList('assets', { q: '' })
+usePageLoading(() => !props.selectable && loading.value)
 function search() { filters.q = query.value.trim(); load() }
 onMounted(() => { if (can('assets.index')) load() })
 defineExpose({ reload: load })

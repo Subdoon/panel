@@ -12,6 +12,7 @@ import BaseRefreshButton from '../components/base/BaseRefreshButton.vue'
 import BaseSelect from '../components/base/BaseSelect.vue'
 import BaseSkeleton from '../components/base/BaseSkeleton.vue'
 import { useAdminRegion } from '../composables/useAdminRegion.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { adminPermissions } from '../services/adminSession.js'
 import { readSubtitleActivity, subtitleActivityMeta } from '../services/subtitleActivity.js'
 import { formatDashboardNumber as number, languageLabels, postTypeLabels } from '../utils/dashboard.js'
@@ -28,6 +29,7 @@ const draft = ref({}), errors = ref({})
 const canRead = () => canAccess(adminPermissions.value, subtitleActivityMeta.requiredPermission)
 const valid = computed(() => !Object.keys(applied.value.errors).length)
 const { state, load } = useAdminRegion(signal => readSubtitleActivity(applied.value.values, signal), () => valid.value && canRead())
+usePageLoading(() => state.loading)
 watch([applied, canRead], () => {
   draft.value = { ...applied.value.values }
   errors.value = applied.value.errors

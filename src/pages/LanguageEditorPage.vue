@@ -12,6 +12,7 @@ import BaseErrorState from '../components/base/BaseErrorState.vue'
 import LanguageEditorSkeleton from '../components/languages/LanguageEditorSkeleton.vue'
 import { useLanguageEditor } from '../composables/useLanguageEditor.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { languageMetadata, languageNumber } from '../utils/languages.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -19,6 +20,7 @@ import '../styles/catalog-editor.css'
 import '../styles/languages.css'
 
 const { original, draft, state, pending, routeId, languageId, dirty, canSave, returnQuery, allowed, load, save } = useLanguageEditor(useRoute(), useRouter())
+usePageLoading(() => state.loading)
 const { leaveOpen, resolveLeave } = useDraftGuard(dirty, pending)
 const form = ref(null)
 const title = computed(() => languageId.value ? canSave.value ? 'ویرایش زبان' : 'جزئیات زبان' : 'زبان جدید')

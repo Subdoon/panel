@@ -12,6 +12,7 @@ import DashboardRegionSkeleton from '../components/dashboard/DashboardRegionSkel
 import DashboardRegionState from '../components/dashboard/DashboardRegionState.vue'
 import DashboardTopPosts from '../components/dashboard/DashboardTopPosts.vue'
 import { useDashboard } from '../composables/useDashboard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { attentionLabels, dashboardCards, formatDashboardNumber, languages, periods } from '../utils/dashboard.js'
 import '../styles/dashboard.css'
 
@@ -25,6 +26,7 @@ const DashboardContentCard = loadChart(() => import('../components/dashboard/Das
 const DashboardTrendChart = loadChart(() => import('../components/dashboard/DashboardTrendChart.vue'), 'trend', 'روند فعالیت زیرنویس‌ها')
 
 const { period, language, pages, regions, allowed, filtered, loading, refresh } = useDashboard()
+usePageLoading(loading)
 const { summary, trends, attention, topPosts, activity } = regions
 const periodId = useId()
 const languageId = useId()

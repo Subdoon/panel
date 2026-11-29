@@ -16,12 +16,14 @@ import CommentReplyDialog from '../components/comments/CommentReplyDialog.vue'
 import CommentActionDialog from '../components/comments/CommentActionDialog.vue'
 import CommentsSkeleton from '../components/comments/CommentsSkeleton.vue'
 import { useComments } from '../composables/useComments.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { commentId, commentNumber as number, commentStatuses, commentPageSizes } from '../utils/comments.js'
 import '../styles/management.css'
 import '../styles/posts.css'
 import '../styles/comments.css'
 
 const { list, filters, target, pending, allowed, returnQuery, load, change, reset, requestAction, cancel, confirm } = useComments(useRoute(), useRouter())
+usePageLoading(() => list.loading)
 const replyDialog = ref(null)
 const filtersExpanded = ref(Boolean(filters.post_id || filters.user_id))
 watch(() => [filters.post_id, filters.user_id], values => { if (values.some(Boolean)) filtersExpanded.value = true })

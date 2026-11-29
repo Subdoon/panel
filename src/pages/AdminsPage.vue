@@ -23,6 +23,7 @@ import AdminEditorDialog from '../components/admins/AdminEditorDialog.vue'
 import AdminPermissionsDialog from '../components/admins/AdminPermissionsDialog.vue'
 import AdminPagination from '../components/admins/AdminPagination.vue'
 import { useAdmins, canManageTarget } from '../composables/useAdmins.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { adminProfile } from '../services/adminSession.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import { toPersianDigits } from '../utils/digits.js'
@@ -32,6 +33,7 @@ import '../styles/admins.css'
 
 const router = useRouter()
 const { list, stats, loadList, loadStats, filters, page, perPage, rows, changePage, sort, resetFilters, refresh, statusTarget, statusPending, changeStatus, can } = useAdmins(useRoute(), router)
+usePageLoading(() => list.loading || stats.loading)
 const editorOpen = ref(false), editorMode = ref('create'), editing = ref(null), details = ref(null), permissionsAdmin = ref(null), assignmentKind = ref('permissions')
 const own = admin => String(admin.id) === String(adminProfile.value?.id)
 const canReadPermissions = admin => can('assigned') || Array.isArray(admin.permissions)

@@ -22,12 +22,14 @@ import { canManageAdmin } from '../../composables/useAdmins.js'
 import BasePageSkeleton from '../base/BasePageSkeleton.vue'
 import DashboardSkeleton from '../dashboard/DashboardSkeleton.vue'
 import { useAdminPageAccess } from '../../composables/useAdminPageAccess.js'
+import { usePageLoading } from '../../composables/usePageLoading.js'
 import { adminPermissions, logoutAdmin } from '../../services/adminSession.js'
 import { closeAnimatedDialog, showAnimatedDialog } from '../../services/dialogMotion.js'
 
 const route = useRoute()
 const router = useRouter()
 const { ready: pageReady, profileError, retry } = useAdminPageAccess(route, router)
+usePageLoading(() => !pageReady.value && !profileError.value)
 const logoutPending = ref(false)
 const mobileMenu = ref(null)
 const menuTrigger = ref(null)

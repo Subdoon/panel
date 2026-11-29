@@ -11,6 +11,7 @@ import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import SettingEditor from '../components/settings/SettingEditor.vue'
 import { useSettings } from '../composables/useSettings.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { settingGroups, settingFields } from '../config/settings.js'
 import { settingDirty, settingsSearch } from '../utils/settings.js'
 import { toPersianDigits } from '../utils/digits.js'
@@ -33,6 +34,7 @@ const sections = computed(() => {
   return [...grouped].map(([title, fields]) => ({ title, fields }))
 })
 const { states, canRead, canEdit, dirty, dirtyCount, busy, loading, load, refresh, edit, addWord, reset, save } = useSettings(visibleFields)
+usePageLoading(loading)
 const { leaveOpen, resolveLeave } = useDraftGuard(dirty, busy)
 const panelTitle = computed(() => search.value ? 'نتایج جست‌وجو' : activeGroup.value?.title || 'بخش‌های تنظیمات')
 const panelDescription = computed(() => search.value ? `${toPersianDigits(visibleFields.value.length)} گزینه در همه بخش‌ها` : activeGroup.value?.description || '')

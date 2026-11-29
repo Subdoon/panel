@@ -15,6 +15,7 @@ import BlogCommentCard from '../components/blog/BlogCommentCard.vue'
 import BlogCommentDialog from '../components/blog/BlogCommentDialog.vue'
 import CommentsSkeleton from '../components/comments/CommentsSkeleton.vue'
 import { useBlogComments } from '../composables/useBlogComments.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { blogCommentStatuses } from '../utils/blog.js'
 import { blogCommentPageSizes, normalizeBlogCommentId } from '../utils/blogComments.js'
 import { toPersianDigits as num } from '../utils/digits.js'
@@ -24,6 +25,7 @@ import '../styles/comments.css'
 import '../styles/blog-comments.css'
 
 const { list, filters, can, load, change, reset } = useBlogComments(useRoute(), useRouter())
+usePageLoading(() => list.loading)
 const selected = ref(null), pending = ref(false), filtersExpanded = ref(Boolean(filters.parent_id || filters.unanswered))
 const statuses = [{ value: '', label: 'همه دیدگاه‌ها' }, ...blogCommentStatuses]
 const filtered = computed(() => Boolean(filters.status || filters.post_id || filters.parent_id || filters.unanswered))

@@ -11,10 +11,12 @@ import '../styles/blog.css'
 import BlogPagination from '../components/blog/BlogPagination.vue'
 import BlogPostActionDialog from '../components/blog/BlogPostActionDialog.vue'
 import { useBlogAccess, useBlogList } from '../composables/useBlog.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import { toPersianDigits as num } from '../utils/digits.js'
 const can = useBlogAccess(), selected = ref(null), pending = ref(false)
 const { rows, meta, pageSize, loading, error, load } = useBlogList('reminders')
+usePageLoading(loading)
 onMounted(load); onBeforeRouteLeave(() => !pending.value)
 </script>
 <template>

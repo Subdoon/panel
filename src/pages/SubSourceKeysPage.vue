@@ -12,6 +12,7 @@ import BaseSkeleton from '../components/base/BaseSkeleton.vue'
 import SubSourceKeyDialog from '../components/subsource/SubSourceKeyDialog.vue'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
 import { useSubSourceKeys } from '../composables/useSubSourceKeys.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { quotaWindows } from '../services/subSource.js'
 import { formatSubSourceTime, subSourceInstant } from '../utils/subSourceTime.js'
 import '../styles/posts.css'
@@ -19,6 +20,7 @@ import '../styles/management.css'
 import '../styles/subsource.css'
 
 const { state, can, page, reload, action, draft, errors, message, pending, dirty, open, close, submit } = useSubSourceKeys()
+usePageLoading(() => state.loading)
 const { leaveOpen, resolveLeave } = useDraftGuard(dirty, pending)
 const number = new Intl.NumberFormat('fa-IR').format
 const actions = computed(() => [

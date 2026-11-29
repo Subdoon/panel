@@ -13,6 +13,7 @@ import BlogPagination from '../components/blog/BlogPagination.vue'
 import BlogCatalogEditor from '../components/blog/BlogCatalogEditor.vue'
 import BlogDialog from '../components/blog/BlogDialog.vue'
 import { useBlogAccess, useBlogList } from '../composables/useBlog.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { deleteBlog } from '../services/blog.js'
 import { toast } from '../services/toast.js'
 import { toPersianDigits as num } from '../utils/digits.js'
@@ -20,6 +21,7 @@ import { isBlogVersionConflict } from '../utils/blog.js'
 const route = useRoute(), resource = computed(() => route.meta.blogResource), can = useBlogAccess(), editorOpen = ref(false), item = ref(null), readonly = ref(false), deletion = ref(null), pending = ref(false), editorBusy = ref(false), deleteConflict = ref(false), deleteErrors = ref({})
 const label = computed(() => resource.value === 'categories' ? 'دسته‌بندی' : 'مجموعه')
 const { rows, meta, loading, error, pageSize, load } = useBlogList(resource)
+usePageLoading(loading)
 function edit(row = null, view = false) { item.value = row; readonly.value = view; editorOpen.value = true }
 function askDelete(row) { deletion.value = row; deleteConflict.value = false; deleteErrors.value = {} }
 async function destroy() {

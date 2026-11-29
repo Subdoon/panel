@@ -7,6 +7,7 @@ import { toast } from '../services/toast.js'
 import { startAdminLogin } from '../services/adminAuth.js'
 import { activateAdminSession, hasAdminSession, logoutAdmin, refreshAdminProfile } from '../services/adminSession.js'
 import { safeAdminRedirect } from '../utils/adminRouteAccess.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -14,6 +15,7 @@ const form = useTemplateRef('loginForm')
 const email = ref('')
 const password = ref('')
 const pending = ref(false)
+usePageLoading(pending)
 const showPassword = ref(false)
 const error = ref('')
 const fieldErrors = ref({})

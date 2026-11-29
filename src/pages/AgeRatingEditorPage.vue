@@ -16,6 +16,7 @@ import { ageRatingCatalog } from '../services/catalog.js'
 import { ageRatingDraft, ageRatingPayload } from '../utils/ageRatings.js'
 import { mergeKeywords } from '../utils/catalogSeo.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { ageRatingNumber as number, ageRatingEditorTabs as tabs, ageRatingErrorTab } from '../utils/ageRatings.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -23,6 +24,7 @@ import '../styles/catalog-editor.css'
 import '../styles/age-ratings.css'
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const { original, draft, pending, state, recordId: ageRatingId, routeId, allowed, canIdentity, canSeo, seoMethod, dirty, canSave, load, save } = useCatalogEditor(useRoute(), useRouter(), ageRatingCatalog, ageRatingDraft, ageRatingPayload)
+usePageLoading(() => state.loading)
 const keywordInput = ref(''), keywordError = ref(''), form = ref(null)
 const activeTab = ref('identity'), tablist = ref(null)
 const contentVisited = ref(false)

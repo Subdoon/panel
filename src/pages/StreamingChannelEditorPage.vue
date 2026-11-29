@@ -15,6 +15,7 @@ import { channelCatalog } from '../services/catalog.js'
 import { channelDraft, channelPayload } from '../utils/streamingChannels.js'
 import { mergeKeywords } from '../utils/catalogSeo.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { channelNumber as number } from '../utils/streamingChannels.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -23,6 +24,7 @@ import '../styles/streaming-channels.css'
 
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const { original, draft, pending, state, recordId: channelId, routeId, allowed, canIdentity, canSeo, seoMethod, dirty, canSave, load, save } = useCatalogEditor(useRoute(), useRouter(), channelCatalog, channelDraft, channelPayload)
+usePageLoading(() => state.loading)
 const keywordInput = ref(''), keywordError = ref(''), form = ref(null)
 const activeTab = ref('identity'), tablist = ref(null)
 const contentVisited = ref(false)

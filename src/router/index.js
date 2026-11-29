@@ -10,6 +10,7 @@ import { imageLibraryMeta } from '../services/images.js'
 import { catalogRoutes } from '../config/catalog.js'
 import { contactRouteMeta } from '../services/contactMessages.js'
 import { blogRoutes } from './blog.js'
+import { installPageLoading } from '../services/pageLoading.js'
 
 const routes = [
   { path: '/subtitle-activity', name: 'subtitle-activity', component: () => import('../pages/SubtitleActivityPage.vue'), meta: subtitleActivityMeta },
@@ -38,6 +39,7 @@ const routes = [
 ]
 
 const router = createRouter({ history: createWebHistory(), routes })
+installPageLoading(router)
 router.beforeEach(to => {
   if (to.meta.layout === 'auth') return true
   if (!hasAdminSession()) return { name: 'admin-login', query: { redirect: to.fullPath } }

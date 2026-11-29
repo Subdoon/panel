@@ -17,6 +17,7 @@ import { castCatalog } from '../services/catalog.js'
 import { castDraft, castPayload } from '../utils/casts.js'
 import { mergeKeywords } from '../utils/catalogSeo.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { castNumber as number, castTypes, castName, castEditorTabs, castErrorTab } from '../utils/casts.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -24,6 +25,7 @@ import '../styles/catalog-editor.css'
 import '../styles/casts.css'
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const { original, draft, pending, state, recordId: castId, routeId, allowed, canIdentity, canSeo, seoMethod, dirty, canSave, load, save } = useCatalogEditor(useRoute(), useRouter(), castCatalog, castDraft, castPayload)
+usePageLoading(() => state.loading)
 const keywordInput = ref(''), keywordError = ref(''), form = ref(null)
 const aliasesError = computed(() => Object.entries(state.errors).filter(([key]) => key === 'search_aliases' || key.startsWith('search_aliases.')).flatMap(([, messages]) => messages).join(' '))
 const activeTab = ref('identity'), tablist = ref(null)

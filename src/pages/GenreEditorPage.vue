@@ -16,6 +16,7 @@ import { genreCatalog } from '../services/catalog.js'
 import { genreDraft, genrePayload } from '../utils/genres.js'
 import { mergeKeywords } from '../utils/catalogSeo.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { genreNumber as number, genreEditorTabs as tabs, genreErrorTab } from '../utils/genres.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -23,6 +24,7 @@ import '../styles/catalog-editor.css'
 import '../styles/genres.css'
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const { original, draft, pending, state, recordId: genreId, routeId, allowed, canIdentity, canSeo, seoMethod, dirty, canSave, load, save } = useCatalogEditor(useRoute(), useRouter(), genreCatalog, genreDraft, genrePayload)
+usePageLoading(() => state.loading)
 const keywordInput = ref(''), keywordError = ref(''), form = ref(null)
 const activeTab = ref('identity'), tablist = ref(null)
 const contentVisited = ref(false)

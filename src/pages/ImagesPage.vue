@@ -17,6 +17,7 @@ import ImageDetailsDialog from '../components/images/ImageDetailsDialog.vue'
 import ImageUploadDialog from '../components/images/ImageUploadDialog.vue'
 import ImagesLoading from '../components/images/ImagesLoading.vue'
 import { useAdminRegion } from '../composables/useAdminRegion.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { canUseImages, imageSources, listImages } from '../services/images.js'
 import { toPersianDigits as num } from '../utils/digits.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -32,6 +33,7 @@ const view = ref('grid'), sort = ref('recent'), selected = ref(null), uploading 
 const canList = computed(() => canUseImages('list'))
 const validQuery = computed(() => Number.isSafeInteger(page.value) && page.value >= 1 && Number.isSafeInteger(perPage.value) && perPage.value >= 1 && perPage.value <= 100 && q.value.length <= 200)
 const { state, load } = useAdminRegion(signal => listImages({ q: q.value, page: page.value, perPage: perPage.value }, signal), () => canList.value && validQuery.value)
+usePageLoading(() => state.loading)
 watch([q, page, perPage, canList], () => { selected.value = null; load() }, { immediate: true })
 watch(() => canUseImages('upload'), allowed => { if (!allowed) uploading.value = false })
 

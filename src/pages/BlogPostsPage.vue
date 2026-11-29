@@ -13,6 +13,7 @@ import BlogBadge from '../components/blog/BlogBadge.vue'
 import BlogPagination from '../components/blog/BlogPagination.vue'
 import BlogAssetImage from '../components/blog/BlogAssetImage.vue'
 import { useBlogAccess, useBlogList } from '../composables/useBlog.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { listBlog } from '../services/blog.js'
 import { postStatuses } from '../utils/blog.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -20,6 +21,7 @@ import { normalizeDigits, toPersianDigits as num } from '../utils/digits.js'
 const can = useBlogAccess(), search = ref(''), filterError = ref(''), categories = ref([]), series = ref([]), lookupError = ref('')
 const advanced = ref(false)
 const { rows, meta, filters, pageSize, loading, error, load } = useBlogList('posts', { q: '', status: '', category_id: '', series_id: '', tag: '' })
+usePageLoading(loading)
 const filtered = computed(() => Object.values(filters).some(Boolean))
 async function lookups() {
   lookupError.value = ''

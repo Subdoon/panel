@@ -16,12 +16,14 @@ import BlogConflict from '../components/blog/BlogConflict.vue'
 import BlogDialog from '../components/blog/BlogDialog.vue'
 import BlogRichContent from '../components/blog/BlogRichContent.vue'
 import { useBlogAccess, useBlogEditor } from '../composables/useBlog.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { previewBlogPost } from '../services/blog.js'
 import { hasAdminSession } from '../services/adminSession.js'
 import { formatApiDateTime } from '../utils/dates.js'
 const route = useRoute(), router = useRouter(), can = useBlogAccess(), id = computed(() => route.params.id ? Number(route.params.id) : null)
 const state = useBlogEditor('posts', id)
 const { record, draft, dirty, editable, loading, error, pending, errors, conflict, latest, conflictLoading, conflictError, load, save, accept, inspectConflict, resolveConflict } = state
+usePageLoading(loading)
 const uploading = ref(false), actionBusy = ref(false), action = ref(''), revision = ref(null), showRevisions = ref(false), preview = ref(null), previewLoading = ref(false), previewError = ref(''), leaving = ref(null), leaveDialog = ref(false), approvedLeave = ref(false), previewOpen = ref(false)
 const busy = computed(() => pending.value || uploading.value || actionBusy.value)
 const previewMode = ref('draft')

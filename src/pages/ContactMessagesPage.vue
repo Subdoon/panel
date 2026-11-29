@@ -13,6 +13,7 @@ import BaseSelect from '../components/base/BaseSelect.vue'
 import ContactStatus from '../components/contact/ContactStatus.vue'
 import InboxSkeleton from '../components/contact/InboxSkeleton.vue'
 import { inboxError, useContactInbox } from '../composables/useContactInbox.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { contactStatuses } from '../services/contactMessages.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import { toPersianDigits } from '../utils/digits.js'
@@ -20,6 +21,7 @@ import '../styles/management.css'
 
 const { filters, selected, message, draftStatus, confirming, pending, actionError, can,
   list, detail, loadList, loadDetail, changeFilters, select, mutate } = useContactInbox()
+usePageLoading(() => list.loading || detail.loading)
 const statusFilters = [{ value: '', label: 'همه' }, ...contactStatuses]
 const filtered = computed(() => Boolean(filters.q || filters.status))
 const listHeading = ref(null)

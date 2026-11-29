@@ -17,6 +17,7 @@ import { countryDraft, countryPayload } from '../utils/countries.js'
 import { useEditorTabs } from '../composables/useEditorTabs.js'
 import { mergeKeywords } from '../utils/catalogSeo.js'
 import { useDraftGuard } from '../composables/useDraftGuard.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { countryNumber as number } from '../utils/countries.js'
 import { formatApiDateTime } from '../utils/dates.js'
 import '../styles/management.css'
@@ -24,6 +25,7 @@ import '../styles/catalog-editor.css'
 import '../styles/countries.css'
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const { original, draft, pending, state, recordId: countryId, routeId, allowed, canIdentity, canSeo, seoMethod, dirty, canSave, load, save } = useCatalogEditor(useRoute(), useRouter(), countryCatalog, countryDraft, countryPayload)
+usePageLoading(() => state.loading)
 const keywordInput = ref(''), keywordError = ref(''), form = ref(null)
 const tabs = [
   { id: 'identity', label: 'مشخصات کشور', icon: 'global', fields: ['name', 'slug'] },

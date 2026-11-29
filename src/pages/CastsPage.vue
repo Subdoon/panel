@@ -17,6 +17,7 @@ import CastAvatar from '../components/casts/CastAvatar.vue'
 import CastStats from '../components/casts/CastStats.vue'
 import CastListSkeleton from '../components/casts/CastListSkeleton.vue'
 import { useCatalogList } from '../composables/useCatalogList.js'
+import { usePageLoading } from '../composables/usePageLoading.js'
 import { castCatalog } from '../services/catalog.js'
 import { castNumber as number, castPageSizes, castSortFields, castTypes, castTypeLabel, castName } from '../utils/casts.js'
 import { formatApiDateTime } from '../utils/dates.js'
@@ -24,6 +25,7 @@ import '../styles/management.css'
 import '../styles/posts.css'
 import '../styles/casts.css'
 const { list, stats, filters, local, sort, visible, allowed, load, loadStats, search, resize, reset, sortBy } = useCatalogList(castCatalog)
+usePageLoading(() => list.loading || stats.loading)
 const expanded = ref(false)
 const hasFilters = computed(() => Boolean(filters.q || local.cast_type || filters.page > 1))
 const editLabel = computed(() => allowed('update') || allowed('createSeo') || allowed('updateSeo') ? 'ویرایش' : 'مشاهده')
