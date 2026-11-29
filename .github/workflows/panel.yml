@@ -1,0 +1,84 @@
+name: Panel CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: panel-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      archive: ${{ steps.bundle.outputs.archive }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          npm install -g "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+      - name: Lint, test and build
+        run: |
+          pnpm lint
+          pnpm test
+          pnpm build
+          python3 -m py_compile deploy/release.py
+          bash -n deploy/check.sh
+      - name: Package the tested build
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: bundle
+        run: |
+          tar -C dist -czf panel.tar.gz .
+          echo "archive=$(sha256sum panel.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.bundle.outcome == 'success'
+        with:
+          name: panel-${{ github.sha }}
+          path: panel.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: production
+      url: https://panel.subdoon.ir/admin/login
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: panel-${{ github.sha }}
+      - name: Publish the verified bundle and check the live panel
+        env:
+          SSH_KEY: ${{ secrets.PANEL_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PANEL_KNOWN_HOST }}
+          HOST: ${{ vars.PANEL_HOST }}
+          DIGEST: ${{ needs.build.outputs.archive }}
+        run: |
+          set -euo pipefail
+          echo "$DIGEST  panel.tar.gz" | sha256sum -c -
+          umask 077
+          install -d -m700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/panel
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/panel' EXIT
+          ssh -T -i ~/.ssh/panel -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "panel-deploy@$HOST" "deploy $GITHUB_SHA $DIGEST" < panel.tar.gz
+          curl -fsS --max-time 15 https://panel.subdoon.ir/admin/login >/dev/null

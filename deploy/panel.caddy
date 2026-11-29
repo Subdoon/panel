@@ -1,0 +1,27 @@
+panel.subdoon.ir {
+    encode zstd gzip
+    root * /srv/subdoon-panel/current
+    header X-Content-Type-Options nosniff
+    header Referrer-Policy same-origin
+
+    @backend path /api/* /storage/*
+    handle @backend {
+        reverse_proxy 127.0.0.1:8002 {
+            header_up Host api.subdoon.ir
+        }
+    }
+
+    handle /assets/* {
+        # Open tabs can still request lazy-loaded chunks from the preceding build.
+        root * /srv/subdoon-panel
+        try_files /current{path} /previous{path} =404
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+
+    handle {
+        try_files {path} /index.html
+        header Cache-Control "no-cache"
+        file_server
+    }
+}
