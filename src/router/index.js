@@ -10,12 +10,14 @@ import { imageLibraryMeta } from '../services/images.js'
 import { catalogRoutes } from '../config/catalog.js'
 import { contactRouteMeta } from '../services/contactMessages.js'
 import { blogRoutes } from './blog.js'
+import { pageFooterRoutes } from '../config/pageFooters.js'
 import { installPageLoading } from '../services/pageLoading.js'
 
 const routes = [
   { path: '/subtitle-activity', name: 'subtitle-activity', component: () => import('../pages/SubtitleActivityPage.vue'), meta: subtitleActivityMeta },
   ...blogRoutes,
   ...catalogRoutes,
+  ...pageFooterRoutes,
   { path: '/comments', name: 'comments', component: () => import('../pages/CommentsPage.vue'), meta: { title: 'دیدگاه‌های پست‌ها', subtitle: 'بررسی و پاسخ به دیدگاه‌های فیلم‌ها و سریال‌ها', requiredPermission: 'GET /api/admin/comments', loadingLayout: 'comments' } },
   { path: '/comments/create', name: 'comment-create', component: () => import('../pages/CommentEditorPage.vue'), meta: { title: 'ثبت دیدگاه مدیر', subtitle: 'نوشتن دیدگاه برای فیلم یا سریال', requiredPermission: 'POST /api/admin/comments', loadingLayout: 'comment-editor' } },
   { path: '/comments/:commentId/edit', name: 'comment-edit', component: () => import('../pages/CommentEditorPage.vue'), meta: { title: 'جزئیات دیدگاه', subtitle: 'بررسی متن، امتیاز و وضعیت انتشار دیدگاه', requiredPermission: 'GET /api/admin/comments/{comment}', loadingLayout: 'comment-editor' } },

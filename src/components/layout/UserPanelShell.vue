@@ -7,6 +7,8 @@ import BaseIcon from '../base/BaseIcon.vue'
 import UserSidebar from './UserSidebar.vue'
 import BlogPageSkeleton from '../blog/BlogPageSkeleton.vue'
 import CommentsSkeleton from '../comments/CommentsSkeleton.vue'
+import PageFootersSkeleton from '../page-footers/PageFootersSkeleton.vue'
+import PageFooterEditorSkeleton from '../page-footers/PageFooterEditorSkeleton.vue'
 import PostEditorSkeleton from '../posts/PostEditorSkeleton.vue'
 import SettingsSkeleton from '../settings/SettingsSkeleton.vue'
 import InboxSkeleton from '../contact/InboxSkeleton.vue'
@@ -195,6 +197,8 @@ onBeforeUnmount(() => mobileMenu.value?.close())
             :layout="route.meta.loadingLayout"
           />
           <SettingsSkeleton v-else-if="route.meta.loadingLayout === 'settings'" />
+          <PageFootersSkeleton v-else-if="route.meta.loadingLayout === 'page-footers'" />
+          <PageFooterEditorSkeleton v-else-if="route.meta.loadingLayout === 'page-footer-editor'" />
           <InboxSkeleton v-else-if="route.meta.loadingLayout === 'inbox'" />
           <PermissionsPageSkeleton
             v-else-if="route.meta.loadingLayout === 'permissions'"

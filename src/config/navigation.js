@@ -7,12 +7,14 @@ import { imageLibraryMeta } from '../services/images.js'
 import { catalogNavigation } from './catalog.js'
 import { contactRouteMeta } from '../services/contactMessages.js'
 import { blogNavigationItems } from './blogNavigation.js'
+import { pageFooterMeta } from './pageFooters.js'
 
 export const navigationSections = [
   { key: 'main', items: [
     { path: '/', label: 'پیشخوان', icon: 'category' },
     { path: '/subtitle-activity', label: subtitleActivityMeta.title, icon: 'chart-2', meta: subtitleActivityMeta },
     { path: '/contact-messages', label: contactRouteMeta.title, icon: 'messages', meta: contactRouteMeta },
+    { path: '/content/page-footers', label: pageFooterMeta.title, icon: 'document-text', meta: pageFooterMeta },
   ] },
   { key: 'posts', label: 'مدیریت پست‌ها', icon: 'video-play', items: [
     { path: '/posts', label: 'پست‌ها', icon: 'video-play', meta: { requiredPermission: 'GET /api/admin/posts' } },
