@@ -6,9 +6,7 @@ panel.subdoon.ir {
 
     @backend path /api/* /storage/*
     handle @backend {
-        reverse_proxy 127.0.0.1:8002 {
-            header_up Host api.subdoon.ir
-        }
+        import /etc/caddy/subdoon-api-proxy
     }
 
     handle /assets/* {
