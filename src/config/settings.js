@@ -1,3 +1,5 @@
+import { postSeoPermissions } from '../services/postSeo.js'
+
 export const settingPermissions = {
   read: 'GET /api/admin/settings/{key}',
   update: 'PATCH /api/admin/settings/{key}',
@@ -6,7 +8,7 @@ export const settingPermissions = {
 export const settingsRouteMeta = {
   title: 'تنظیمات سامانه',
   subtitle: 'پیکربندی سایت، بلاگ و زیرنویس‌ها',
-  requiredAnyPermissions: Object.values(settingPermissions),
+  requiredAnyPermissions: [...Object.values(settingPermissions), postSeoPermissions.read],
   loadingLayout: 'settings',
 }
 

@@ -15,6 +15,7 @@ import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import PostEngagement from '../components/posts/PostEngagement.vue'
 import PostSeasonsPanel from '../components/posts/PostSeasonsPanel.vue'
 import PostSubtitleRefresh from '../components/posts/PostSubtitleRefresh.vue'
+import PostSeoReviewButton from '../components/posts/PostSeoReviewButton.vue'
 import PostVisual from '../components/posts/PostVisual.vue'
 import PostStatusBadge from '../components/posts/PostStatusBadge.vue'
 import PostRelationField from '../components/posts/PostRelationField.vue'
@@ -30,6 +31,7 @@ import { canAccess } from '../utils/permissions.js'
 import { adminPermissions } from '../services/adminSession.js'
 import { seasonPermissions } from '../services/postSeasons.js'
 import { refreshPostSubtitlesPermission } from '../services/posts.js'
+import { postSeoPermissions } from '../services/postSeo.js'
 import '../styles/management.css'
 import '../styles/post-editor.css'
 import '../styles/post-cast.css'
@@ -596,6 +598,12 @@ async function refresh() {
                 <h3>اطلاعات صفحه در موتورهای جست‌وجو</h3>
               </div>
               <div class="admin-form-grid">
+                <PostSeoReviewButton
+                  v-if="original && ['published', 'coming_soon'].includes(original.status) && canAccess(adminPermissions, postSeoPermissions.review)"
+                  :key="postId"
+                  :post-id="postId"
+                  :disabled="pending"
+                />
                 <BaseFormField
                   v-slot="{ control }"
                   class="admin-form-wide"
