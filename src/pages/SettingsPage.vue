@@ -27,7 +27,7 @@ const search = ref(''), tablist = ref(null), heading = ref(null)
 const seoDirty = ref(false), seoBusy = ref(false)
 const canReadSeo = computed(() => canAccess(adminPermissions.value, postSeoPermissions.read))
 const canUseGeneral = computed(() => Object.values(settingPermissions).some(key => canAccess(adminPermissions.value, key)))
-const seoGroup = { id: 'post-seo', title: 'سئوی خودکار', icon: 'global', description: 'تولید عنوان و توضیح متای پست‌ها', note: 'پس از فعال‌سازی، پست‌های عمومی در نوبت‌های زمان‌بندی‌شده بررسی می‌شوند.', fields: [] }
+const seoGroup = { id: 'post-seo', title: 'سئوی خودکار', icon: 'global', description: 'تولید عنوان و توضیح متای پست‌ها', note: 'تکمیل اولیهٔ پست‌های موجود گروهی انجام می‌شود. تغییر زیرنویس در نوبت سریع بررسی می‌شود.', fields: [] }
 const groups = computed(() => [...(canUseGeneral.value ? settingGroups : []), ...(canReadSeo.value ? [seoGroup] : [])])
 const activeTab = computed(() => groups.value.some(group => group.id === route.query.section) ? route.query.section : 'overview')
 const tabs = computed(() => [{ id: 'overview', title: 'نمای کلی', icon: 'category' }, ...groups.value])
