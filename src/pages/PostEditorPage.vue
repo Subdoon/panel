@@ -15,6 +15,7 @@ import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import PostEngagement from '../components/posts/PostEngagement.vue'
 import PostSeasonsPanel from '../components/posts/PostSeasonsPanel.vue'
 import PostSubtitleRefresh from '../components/posts/PostSubtitleRefresh.vue'
+import PostContentReview from '../components/posts/PostContentReview.vue'
 import PostSeoReviewButton from '../components/posts/PostSeoReviewButton.vue'
 import PostVisual from '../components/posts/PostVisual.vue'
 import PostStatusBadge from '../components/posts/PostStatusBadge.vue'
@@ -31,6 +32,7 @@ import { canAccess } from '../utils/permissions.js'
 import { adminPermissions } from '../services/adminSession.js'
 import { seasonPermissions } from '../services/postSeasons.js'
 import { refreshPostSubtitlesPermission } from '../services/posts.js'
+import { postContentPermissions } from '../services/postContent.js'
 import { postSeoPermissions } from '../services/postSeo.js'
 import '../styles/management.css'
 import '../styles/post-editor.css'
@@ -454,6 +456,14 @@ async function refresh() {
                     rows="4"
                   />
                 </BaseFormField>
+                <PostContentReview
+                  v-if="section === 'story' && original && ['published', 'coming_soon'].includes(original.status) && (canAccess(adminPermissions, postContentPermissions.status) || canAccess(adminPermissions, postContentPermissions.review))"
+                  :key="postId"
+                  :post-id="postId"
+                  :can-read="canAccess(adminPermissions, postContentPermissions.status)"
+                  :can-request="canAccess(adminPermissions, postContentPermissions.review)"
+                  :disabled="pending"
+                />
                 <div class="admin-form-wide">
                   <BaseRichTextEditor
                     v-if="section === 'story'"

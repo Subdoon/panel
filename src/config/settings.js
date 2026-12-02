@@ -1,3 +1,4 @@
+import { postContentPermissions } from '../services/postContent.js'
 import { postSeoPermissions } from '../services/postSeo.js'
 
 export const settingPermissions = {
@@ -8,7 +9,7 @@ export const settingPermissions = {
 export const settingsRouteMeta = {
   title: 'تنظیمات سامانه',
   subtitle: 'پیکربندی سایت، بلاگ و زیرنویس‌ها',
-  requiredAnyPermissions: [...Object.values(settingPermissions), postSeoPermissions.read],
+  requiredAnyPermissions: [...Object.values(settingPermissions), postSeoPermissions.read, postContentPermissions.read],
   loadingLayout: 'settings',
 }
 

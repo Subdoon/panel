@@ -15,6 +15,7 @@ import { useDraftGuard } from '../composables/useDraftGuard.js'
 import { usePageLoading } from '../composables/usePageLoading.js'
 import { settingGroups, settingFields, settingPermissions } from '../config/settings.js'
 import { adminPermissions } from '../services/adminSession.js'
+import { postContentPermissions } from '../services/postContent.js'
 import { postSeoPermissions } from '../services/postSeo.js'
 import { canAccess } from '../utils/permissions.js'
 import { settingDirty, settingsSearch } from '../utils/settings.js'
@@ -25,11 +26,16 @@ import '../styles/settings.css'
 const route = useRoute(), router = useRouter()
 const search = ref(''), tablist = ref(null), heading = ref(null)
 const seoDirty = ref(false), seoBusy = ref(false)
+const contentDirty = ref(false), contentBusy = ref(false)
+const canReadContent = computed(() => canAccess(adminPermissions.value, postContentPermissions.read))
 const canReadSeo = computed(() => canAccess(adminPermissions.value, postSeoPermissions.read))
 const canUseGeneral = computed(() => Object.values(settingPermissions).some(key => canAccess(adminPermissions.value, key)))
 const seoGroup = { id: 'post-seo', title: 'سئوی خودکار', icon: 'global', description: 'تولید عنوان و توضیح متای پست‌ها', note: 'تکمیل اولیهٔ پست‌های موجود گروهی انجام می‌شود. تغییر زیرنویس در نوبت سریع بررسی می‌شود.', fields: [] }
-const groups = computed(() => [...(canUseGeneral.value ? settingGroups : []), ...(canReadSeo.value ? [seoGroup] : [])])
+const contentGroup = { id: 'post-content', title: 'معرفی خودکار', icon: 'document-text', description: 'تولید و بررسی معرفی فیلم و سریال', note: 'معرفی پست‌های خالی خودکار ذخیره می‌شود. هنگام تغییر آرشیو، فقط عبارت‌های مرتبط با زیرنویس به‌روز می‌شوند.', fields: [] }
+const automationGroups = [seoGroup, contentGroup]
+const groups = computed(() => [...(canUseGeneral.value ? settingGroups : []), ...(canReadSeo.value ? [seoGroup] : []), ...(canReadContent.value ? [contentGroup] : [])])
 const activeTab = computed(() => groups.value.some(group => group.id === route.query.section) ? route.query.section : 'overview')
+const automationTab = computed(() => automationGroups.some(group => group.id === activeTab.value))
 const tabs = computed(() => [{ id: 'overview', title: 'نمای کلی', icon: 'category' }, ...groups.value])
 const activeGroup = computed(() => groups.value.find(group => group.id === activeTab.value))
 const visibleFields = computed(() => search.value && canUseGeneral.value ? settingFields.filter(field => settingsSearch(`${field.title} ${field.description} ${field.key}`).includes(settingsSearch(search.value))) : activeGroup.value?.fields || [])
@@ -44,14 +50,18 @@ const sections = computed(() => {
 })
 const { states, canRead, canEdit, dirty, dirtyCount: generalDirtyCount, busy, loading, load, refresh, edit, addWord, reset, save } = useSettings(visibleFields)
 usePageLoading(loading)
-const dirtyCount = computed(() => generalDirtyCount.value + Number(seoDirty.value))
-const { leaveOpen, resolveLeave } = useDraftGuard(computed(() => dirty.value || seoDirty.value), computed(() => busy.value || seoBusy.value))
+const dirtyCount = computed(() => generalDirtyCount.value + Number(seoDirty.value) + Number(contentDirty.value))
+const { leaveOpen, resolveLeave } = useDraftGuard(computed(() => dirty.value || seoDirty.value || contentDirty.value), computed(() => busy.value || seoBusy.value || contentBusy.value))
 const panelTitle = computed(() => search.value ? 'نتایج جست‌وجو' : activeGroup.value?.title || 'بخش‌های تنظیمات')
 const panelDescription = computed(() => search.value ? `${toPersianDigits(visibleFields.value.length)} گزینه در همه بخش‌ها` : activeGroup.value?.description || '')
 const loadedCount = computed(() => visibleFields.value.filter(field => states[field.key].resource).length)
 const failedCount = computed(() => visibleFields.value.filter(field => states[field.key].loadError).length)
 onMounted(() => tablist.value?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
-function groupDraftCount(group) { return group.id === seoGroup.id ? Number(seoDirty.value) : group.fields?.filter(field => settingDirty(states[field.key])).length || 0 }
+function groupDraftCount(group) {
+  if (group.id === seoGroup.id) return Number(seoDirty.value)
+  if (group.id === contentGroup.id) return Number(contentDirty.value)
+  return group.fields?.filter(field => settingDirty(states[field.key])).length || 0
+}
 async function selectTab(id, focus = false) {
   search.value = ''
   await router.replace({ query: { ...route.query, section: id === 'overview' ? undefined : id } })
@@ -120,7 +130,7 @@ async function handleTabKeydown(event, id) {
 
     <div class="settings-toolbar">
       <BaseListingSearch
-        v-if="canUseGeneral && activeTab !== 'post-seo'"
+        v-if="canUseGeneral && !automationTab"
         :model-value="search"
         label="جست‌وجو در تنظیمات"
         @search="search = $event"
@@ -133,7 +143,7 @@ async function handleTabKeydown(event, id) {
         <span />{{ toPersianDigits(dirtyCount) }} تغییر ذخیره‌نشده<small>با جابه‌جایی بین بخش‌ها حفظ می‌شود</small>
       </p>
       <p
-        v-else-if="activeTab !== 'post-seo' && canUseGeneral"
+        v-else-if="!automationTab && canUseGeneral"
         class="settings-toolbar__hint"
       >
         <BaseIcon name="info-circle" />هر گزینه را جداگانه ذخیره کنید.
@@ -173,6 +183,13 @@ async function handleTabKeydown(event, id) {
           @dirty="seoDirty = $event"
           @busy="seoBusy = $event"
         />
+        <PostSeoSettings
+          v-if="canReadContent"
+          v-show="!search && activeTab === 'post-content'"
+          content
+          @dirty="contentDirty = $event"
+          @busy="contentBusy = $event"
+        />
         <div
           v-if="!search && activeTab === 'overview'"
           class="settings-category-grid"
@@ -190,14 +207,14 @@ async function handleTabKeydown(event, id) {
               name="arrow-left-01"
             /></span>
             <strong>{{ group.title }}</strong><span class="settings-category-card__description">{{ group.description }}</span>
-            <span class="settings-category-card__footer"><span>{{ group.id === 'post-seo' ? 'OpenAI' : `${toPersianDigits(group.fields.length)} گزینه` }}</span><span
+            <span class="settings-category-card__footer"><span>{{ automationGroups.includes(group) ? 'OpenAI' : `${toPersianDigits(group.fields.length)} گزینه` }}</span><span
               v-if="groupDraftCount(group)"
               class="settings-category-card__draft"
             >{{ toPersianDigits(groupDraftCount(group)) }} تغییر ذخیره‌نشده</span><span v-else>مشاهده تنظیمات</span></span>
           </button>
         </div>
         <BaseEmptyState
-          v-else-if="!visibleFields.length && activeTab !== 'post-seo'"
+          v-else-if="!visibleFields.length && !automationTab"
           title="تنظیمی پیدا نشد"
           description="واژه دیگری را جست‌وجو کنید یا جست‌وجو را پاک کنید."
           filtered
