@@ -3,7 +3,7 @@ import { validContentImageUrl } from './contentImage.js'
 const allowed = new Set(['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'h2', 'h3', 'h4', 'hr', 'a', 'figure', 'figcaption', 'img'])
 const excluded = new Set(['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'form', 'input', 'button', 'link', 'meta'])
 export const isBlogAssetId = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '')
-export function sanitizeBlogHtml(html, { question = false, landing = false } = {}) {
+export function sanitizeBlogHtml(html, { question = false, landing = false, allowH1 = question } = {}) {
   const template = document.createElement('template')
   template.innerHTML = html || ''
   const output = document.createElement('div')
@@ -14,7 +14,7 @@ export function sanitizeBlogHtml(html, { question = false, landing = false } = {
     const tag = originalTag === 'div' ? 'p' : originalTag
     if (excluded.has(tag)) return
     if (landing && ['figure', 'figcaption'].includes(tag)) { source.childNodes.forEach(child => copy(child, parent)); return }
-    if (!allowed.has(tag) && !(question && tag === 'h1')) { source.childNodes.forEach(child => copy(child, parent)); return }
+    if (!allowed.has(tag) && !(allowH1 && tag === 'h1')) { source.childNodes.forEach(child => copy(child, parent)); return }
     const node = document.createElement(tag)
     if (tag === 'p' && source.getAttribute('data-blog-source') === 'true') node.setAttribute('data-blog-source', 'true')
     const catalogAttribute = tag === 'p' ? 'data-blog-catalog-post' : tag === 'a' ? 'data-blog-post' : null

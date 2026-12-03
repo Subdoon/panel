@@ -142,6 +142,7 @@ async function submit() {
               profile="landing"
               label="متن پاورقی"
               :disabled="disabled"
+              allow-h1
             />
             <p
               v-if="state.errors.content"

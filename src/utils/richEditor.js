@@ -9,7 +9,7 @@ import FindAndReplace from '@tiptap/extension-find-and-replace'
 import { validContentImageUrl } from './contentImage.js'
 import { sanitizeBlogHtml } from './blogHtml.js'
 
-export const cleanEditorHtml = (html, profile = 'blog') => sanitizeBlogHtml(html, { question: profile === 'question', landing: profile === 'landing' })
+export const cleanEditorHtml = (html, profile = 'blog', { allowH1 } = {}) => sanitizeBlogHtml(html, { question: profile === 'question', landing: profile === 'landing', allowH1 })
 export const validEditorLink = value => /^(https?:\/\/[^\s<>]+|\/(?!\/)[^\s<>]*|#[\w-]+)$/i.test(value) && ![...value].some(char => char.charCodeAt(0) <= 32 || char === '\\')
 
 // Catalog HTML uses durable image URLs returned by the API or supplied by the author.
@@ -51,9 +51,9 @@ const BlogProvenance = Extension.create({
   },
 })
 
-export function richEditorExtensions(profile, extra = []) {
+export function richEditorExtensions(profile, extra = [], { allowH1 = profile === 'question' } = {}) {
   return [
-    StarterKit.configure({ heading: profile === 'telegram' ? false : { levels: profile === 'question' ? [1, 2, 3, 4] : [2, 3, 4] }, ...(profile === 'telegram' ? { bulletList: false, orderedList: false, listItem: false, horizontalRule: false } : {}), link: { openOnClick: false, autolink: false, linkOnPaste: false, HTMLAttributes: { target: null, rel: 'noopener noreferrer' }, isAllowedUri: validEditorLink }, trailingNode: false }),
+    StarterKit.configure({ heading: profile === 'telegram' ? false : { levels: allowH1 ? [1, 2, 3, 4] : [2, 3, 4] }, ...(profile === 'telegram' ? { bulletList: false, orderedList: false, listItem: false, horizontalRule: false } : {}), link: { openOnClick: false, autolink: false, linkOnPaste: false, HTMLAttributes: { target: null, rel: 'noopener noreferrer' }, isAllowedUri: validEditorLink }, trailingNode: false }),
     ...(profile === 'telegram' ? [] : [TableKit.configure({ table: { resizable: false, allowTableNodeSelection: true } }), Subscript, Superscript]),
     CharacterCount, Placeholder.configure({ placeholder: 'نوشتن را از اینجا شروع کنید…' }),
     FindAndReplace.configure({ searchDebounceMs: 0, injectCSS: false }),

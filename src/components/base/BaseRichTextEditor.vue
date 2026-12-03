@@ -10,8 +10,9 @@ import { validContentImageUrl } from '../../utils/contentImage.js'
 import { toPersianDigits } from '../../utils/digits.js'
 import '../../styles/rich-editor.css'
 
-const props = defineProps({ modelValue: { type: String, default: '' }, disabled: Boolean, label: { type: String, default: 'متن محتوا' }, profile: { type: String, default: 'blog' }, extensions: { type: Array, default: () => [] }, compact: Boolean })
+const props = defineProps({ modelValue: { type: String, default: '' }, disabled: Boolean, label: { type: String, default: 'متن محتوا' }, profile: { type: String, default: 'blog' }, extensions: { type: Array, default: () => [] }, compact: Boolean, allowH1: Boolean })
 const emit = defineEmits(['update:modelValue'])
+const allowH1 = props.allowH1 || props.profile === 'question'
 const host = ref(null)
 const mode = ref('write')
 const panel = ref('')
@@ -32,14 +33,14 @@ const cols = ref(3)
 const headerRow = ref(true)
 let lastEmitted = null
 let savedSelection = null
-function clean(html) { return cleanEditorHtml(html, props.profile) }
+function clean(html) { return cleanEditorHtml(html, props.profile, { allowH1 }) }
 function publish(instance) {
   lastEmitted = instance.isEmpty ? '' : clean(instance.getHTML())
   emit('update:modelValue', lastEmitted)
 }
 const editor = useEditor({
   content: clean(props.modelValue), editable: !props.disabled, textDirection: 'rtl',
-  extensions: richEditorExtensions(props.profile, props.extensions),
+  extensions: richEditorExtensions(props.profile, props.extensions, { allowH1 }),
   editorProps: {
     attributes: () => ({ class: 'rte-prose blog-editable', role: 'textbox', 'aria-label': props.label, 'aria-multiline': 'true', 'aria-readonly': String(props.disabled || mode.value !== 'write'), spellcheck: 'true' }),
     transformPastedHTML: html => {
@@ -68,7 +69,7 @@ const stats = computed(() => {
 const block = computed(() => { void revision.value; return editor.value?.isActive('heading') ? `h${editor.value.getAttributes('heading').level}` : 'p' })
 const blockOptions = computed(() => [
   { value: 'p', label: 'پاراگراف' },
-  ...(props.profile === 'question' ? [{ value: 'h1', label: 'عنوان بزرگ' }] : []),
+  ...(allowH1 ? [{ value: 'h1', label: 'عنوان بزرگ' }] : []),
   { value: 'h2', label: 'تیتر اصلی' },
   { value: 'h3', label: 'زیرتیتر' },
   { value: 'h4', label: 'تیتر کوچک' },
