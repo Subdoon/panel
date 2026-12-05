@@ -1,5 +1,5 @@
 import { AdminApiError } from './adminAuth.js'
-import { attentionLabels, eventLabels, languageLabels, postTypeLabels } from '../utils/dashboard.js'
+import { attentionLabels, eventLabels, languageLabels, postTypeLabels, trendMetrics } from '../utils/dashboard.js'
 import { authorizedAdminRequest } from './adminSession.js'
 
 export const dashboardEndpoints = {
@@ -23,7 +23,7 @@ function validReport(key, { data, meta }, { period, language, page }) {
   if (!Array.isArray(data)) return false
   if (key === 'trends') return meta?.period === period && meta.language === (language || null)
     && isDateTime(meta.start_at) && isDateTime(meta.end_at)
-    && data.every(day => /^\d{4}-\d{2}-\d{2}$/.test(day?.date) && hasCounts(day, Object.keys(eventLabels)))
+    && data.every(day => /^\d{4}-\d{2}-\d{2}$/.test(day?.date) && hasCounts(day, trendMetrics.map(metric => metric.value)))
   if (meta?.current_page !== page || !Number.isSafeInteger(meta.last_page) || meta.last_page < 1
     || !isCount(meta.total) || (data.length && !Number.isSafeInteger(meta.from))) return false
   return data.every(row => {

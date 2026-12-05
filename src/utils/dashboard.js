@@ -19,6 +19,11 @@ export const eventMetrics = [
   { value: 'unpublished', label: 'لغو انتشار', color: 'amber', icon: 'eye-slash' },
 ]
 export const eventLabels = Object.fromEntries(eventMetrics.map(item => [item.value, item]))
+export const trendMetrics = [
+  eventMetrics[0],
+  { value: 'views', label: 'بازدید', color: 'amber' },
+  ...eventMetrics.slice(1),
+]
 
 export const attentionLabels = {
   draft_posts: 'عناوین پیش‌نویس',
@@ -32,7 +37,7 @@ const summaryMetrics = [
   ['users', 'کاربران', 'profile-2user-bulk', 'primary-bright', 'حساب‌های ثبت‌شده'],
   ['posts', 'عناوین کاتالوگ', 'video-play-bulk', 'cyan', 'فیلم، سریال و مینی‌سریال'],
   ['published_subtitles', 'زیرنویس‌های منتشرشده', 'document-text-bulk', 'success', 'مجموع همهٔ زبان‌ها'],
-  ['views', 'بازدید عناوین', 'eye', 'amber', 'بازدیدهای ثبت‌شده از ابتدا'],
+  ['views', 'کل بازدیدها', 'eye', 'amber', 'بازدیدهای ثبت‌شده از ابتدا'],
   ['downloads', 'دانلود زیرنویس', 'document-download', 'primary', 'دانلودهای ثبت‌شده از ابتدا'],
 ]
 

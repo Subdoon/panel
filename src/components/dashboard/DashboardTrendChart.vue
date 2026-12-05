@@ -6,13 +6,16 @@ import BaseSelect from '../base/BaseSelect.vue'
 import ChartDataDialog from '../common/ChartDataDialog.vue'
 import { useDashboardChart } from '../../composables/useDashboardChart.js'
 import { formatApiDateTime as dashboardDate } from '../../utils/dates.js'
-import { eventMetrics, formatDashboardNumber as formatValue } from '../../utils/dashboard.js'
+import { formatDashboardNumber as formatValue, trendMetrics } from '../../utils/dashboard.js'
 
-const props = defineProps({ points: { type: Array, required: true } })
+const props = defineProps({
+  title: { type: String, required: true },
+  points: { type: Array, required: true },
+})
 const selectedKey = defineModel('metric', { type: String, default: 'downloaded' })
 const metricSelectId = useId()
 const chartElement = ref(null)
-const current = computed(() => eventMetrics.find(item => item.value === selectedKey.value))
+const current = computed(() => trendMetrics.find(item => item.value === selectedKey.value))
 const values = computed(() => props.points.map(point => BigInt(point[selectedKey.value])))
 const total = computed(() => values.value.reduce((sum, count) => sum + count, 0n))
 const peak = computed(() => values.value.reduce((max, count) => count > max ? count : max, 0n))
@@ -59,8 +62,15 @@ useDashboardChart(chartElement, palette => ({
   <BaseCard class="dashboard-trend-card chart-card">
     <div class="card-heading">
       <div>
-        <h2>روند فعالیت زیرنویس‌ها</h2><p class="dashboard-card-note">
+        <h2>{{ title }}</h2>
+        <p class="dashboard-card-note">
           تعداد رویدادها در هر روز به وقت UTC
+        </p>
+        <p
+          v-if="selectedKey === 'views'"
+          class="dashboard-card-note"
+        >
+          بازدید عناوین، فصل‌ها و قسمت‌ها در همهٔ زبان‌ها
         </p>
       </div>
       <div class="select-wrap">
@@ -71,7 +81,7 @@ useDashboardChart(chartElement, palette => ({
         <BaseSelect
           :id="metricSelectId"
           v-model="selectedKey"
-          :options="eventMetrics"
+          :options="trendMetrics"
         />
       </div>
     </div>
@@ -101,13 +111,13 @@ useDashboardChart(chartElement, palette => ({
     />
     <ChartDataDialog
       v-if="points.length"
-      title="داده‌های روزانهٔ زیرنویس‌ها"
-      description="مرز روزهای این گزارش بر اساس زمان هماهنگ جهانی (UTC) است."
+      title="داده‌های روزانهٔ بازدید و فعالیت زیرنویس‌ها"
+      description="روزها به وقت UTC محاسبه می‌شوند. ستون بازدید همهٔ زبان‌ها را پوشش می‌دهد."
     >
       <div
         class="table-scroll"
         role="region"
-        aria-label="آمار روزانهٔ زیرنویس‌ها"
+        aria-label="آمار روزانهٔ بازدید و فعالیت زیرنویس‌ها"
         tabindex="0"
       >
         <table>
@@ -119,7 +129,7 @@ useDashboardChart(chartElement, palette => ({
               <th scope="col">
                 تاریخ
               </th><th
-                v-for="item in eventMetrics"
+                v-for="item in trendMetrics"
                 :key="item.value"
                 scope="col"
               >
@@ -136,7 +146,7 @@ useDashboardChart(chartElement, palette => ({
                 <bdi>{{ dashboardDate(point.date) }}</bdi>
               </th>
               <td
-                v-for="item in eventMetrics"
+                v-for="item in trendMetrics"
                 :key="item.value"
               >
                 <bdi>{{ formatValue(point[item.value]) }}</bdi>

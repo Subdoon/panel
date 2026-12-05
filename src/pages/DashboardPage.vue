@@ -23,7 +23,8 @@ function loadChart(loader, variant, label) {
   })
 }
 const DashboardContentCard = loadChart(() => import('../components/dashboard/DashboardContentCard.vue'), 'content', 'ترکیب کاتالوگ')
-const DashboardTrendChart = loadChart(() => import('../components/dashboard/DashboardTrendChart.vue'), 'trend', 'روند فعالیت زیرنویس‌ها')
+const trendTitle = 'روند بازدید و فعالیت زیرنویس‌ها'
+const DashboardTrendChart = loadChart(() => import('../components/dashboard/DashboardTrendChart.vue'), 'trend', trendTitle)
 
 const { period, language, pages, regions, allowed, filtered, loading, refresh } = useDashboard()
 usePageLoading(loading)
@@ -95,11 +96,11 @@ const pending = computed(() => Object.entries(attentionLabels).filter(([key]) =>
           v-if="trends.state.loading"
           card
           variant="trend"
-          label="روند فعالیت زیرنویس‌ها"
+          :label="trendTitle"
         />
         <BaseCard v-else-if="trends.state.error">
           <div class="card-heading">
-            <h2>روند فعالیت زیرنویس‌ها</h2>
+            <h2>{{ trendTitle }}</h2>
           </div>
           <BaseErrorState
             :message="trends.state.error"
@@ -110,6 +111,7 @@ const pending = computed(() => Object.entries(attentionLabels).filter(([key]) =>
         <DashboardTrendChart
           v-else-if="trends.state.data"
           v-model:metric="metric"
+          :title="trendTitle"
           :points="trends.state.data"
         />
       </template>
