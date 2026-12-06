@@ -18,6 +18,7 @@ import PostSubtitleRefresh from '../components/posts/PostSubtitleRefresh.vue'
 import PostContentReview from '../components/posts/PostContentReview.vue'
 import PostSeoReviewButton from '../components/posts/PostSeoReviewButton.vue'
 import PostVisual from '../components/posts/PostVisual.vue'
+import CatalogImagePickerDialog from '../components/images/CatalogImagePickerDialog.vue'
 import PostStatusBadge from '../components/posts/PostStatusBadge.vue'
 import PostRelationField from '../components/posts/PostRelationField.vue'
 import PostCastField from '../components/posts/PostCastField.vue'
@@ -34,6 +35,7 @@ import { seasonPermissions } from '../services/postSeasons.js'
 import { refreshPostSubtitlesPermission } from '../services/posts.js'
 import { postContentPermissions } from '../services/postContent.js'
 import { postSeoPermissions } from '../services/postSeo.js'
+import { canUseCatalogImages } from '../services/catalogImages.js'
 import '../styles/management.css'
 import '../styles/post-editor.css'
 import '../styles/post-cast.css'
@@ -42,7 +44,8 @@ const { original, draft, dirty, pending: saving, refreshing, state, canCore, can
 usePageLoading(() => state.loading)
 const BaseRichTextEditor = defineAsyncComponent(() => import('../components/base/BaseRichTextEditor.vue'))
 const seasonPending = ref(false)
-const pending = computed(() => saving.value || seasonPending.value)
+const mediaPending = ref(false)
+const pending = computed(() => saving.value || seasonPending.value || mediaPending.value)
 const { leaveOpen, resolveLeave } = useDraftGuard(dirty, pending)
 const section = ref('identity'), form = ref(null)
 const canSeeSeasons = computed(() => ['tv_show', 'mini_series'].includes(original.value?.post_type) && canAccess(adminPermissions.value, seasonPermissions.list))
@@ -60,7 +63,18 @@ async function openSeasons() {
   await nextTick()
   form.value?.querySelector('[aria-controls="editor-seasons"]')?.focus()
 }
-const mediaFields = [{ key: 'thumbnail_path', collection: 'post_thumbnail', label: 'پوستر محتوا', hint: 'تصویر عمودی برای کارت‌ها و فهرست‌ها' }, { key: 'cover_path', collection: 'post_cover', label: 'کاور محتوا', hint: 'تصویر عریض برای معرفی محتوا' }]
+const mediaFields = [{ key: 'thumbnail_path', collection: 'post_thumbnail', kind: 'thumbnail', label: 'پوستر محتوا', hint: 'تصویر عمودی برای کارت‌ها و فهرست‌ها' }, { key: 'cover_path', collection: 'post_cover', kind: 'cover', label: 'کاور محتوا', hint: 'تصویر عریض برای معرفی محتوا' }]
+const imagePicker = ref(null)
+const canPickImage = computed(() => canCore.value && (canUseCatalogImages('list') || canUseCatalogImages('add')))
+function changeImage(field, url) {
+  draft.value.meta[field.key] = url
+  delete state.errors['meta.' + field.key]
+}
+function selectImage(image) {
+  if (imagePicker.value && canPickImage.value) changeImage(imagePicker.value, image.url)
+  imagePicker.value = null
+}
+watch(postId, () => { imagePicker.value = null })
 const canFlags = computed(() => canSave.value && canAccess(adminPermissions.value, 'PATCH /api/admin/posts/{post}'))
 const minuteInput = ref('')
 watch(() => draft.value.meta.runtime_seconds, value => { if (runtimeSeconds(minuteInput.value) !== String(value)) minuteInput.value = runtimeMinutes(value) }, { immediate: true })
@@ -532,7 +546,7 @@ async function refresh() {
               aria-label="تصاویر محتوا"
             >
               <div class="editor-section-heading">
-                <h3>پوستر و کاور</h3><p>مسیر ذخیره‌شده یا نشانی کامل تصاویر را وارد کنید. تغییرات پس از ذخیره ثبت می‌شوند.</p>
+                <h3>پوستر و کاور</h3><p>تصویر را از گالری انتخاب کنید یا تصویر تازه‌ای اضافه کنید. انتخاب شما با ذخیرهٔ پست ثبت می‌شود.</p>
               </div>
               <div class="editor-media-grid">
                 <div
@@ -555,13 +569,27 @@ async function refresh() {
                     :error="state.errors[`meta.${field.key}`]"
                     :hint="field.hint"
                   >
-                    <input
-                      v-bind="control"
-                      v-model="draft.meta[field.key]"
-                      :disabled="!canCore"
-                      dir="ltr"
-                      placeholder="https://…"
-                    />
+                    <div class="editor-media-actions">
+                      <BaseButton
+                        v-if="canPickImage"
+                        v-bind="control"
+                        :disabled="pending"
+                        variant="secondary"
+                        @click="imagePicker = field"
+                      >
+                        <BaseIcon name="gallery" />{{ draft.meta[field.key] ? 'تغییر تصویر' : 'انتخاب تصویر' }}
+                      </BaseButton>
+                      <BaseButton
+                        v-if="canCore && draft.meta[field.key]"
+                        variant="secondary"
+                        :disabled="pending"
+                        :aria-label="'برداشتن ' + field.label"
+                        @click="changeImage(field, '')"
+                      >
+                        برداشتن
+                      </BaseButton>
+                      <small v-if="canCore && !canPickImage">برای انتخاب تصویر، مجوز گالری لازم است.</small>
+                    </div>
                   </BaseFormField>
                 </div>
               </div>
@@ -823,6 +851,14 @@ async function refresh() {
         </div>
       </footer>
     </form>
+    <CatalogImagePickerDialog
+      :open="Boolean(imagePicker)"
+      :kind="imagePicker?.kind || 'cover'"
+      :title="imagePicker?.label || 'انتخاب تصویر'"
+      @select="selectImage"
+      @close="imagePicker = null"
+      @pending="mediaPending = $event"
+    />
     <BaseConfirmDialog
       :open="leaveOpen"
       title="تغییرات هنوز ذخیره نشده‌اند"

@@ -61,6 +61,7 @@
 .editor-save-notice { padding: 16px 24px; background: var(--primary-light); color: var(--primary); font-size: 11px; line-height: 2; }
 .editor-media-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .editor-media-item { display: grid; align-content: start; min-width: 0; gap: 18px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-muted); }
+.editor-media-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .editor-media-preview { display: grid; place-items: center; min-height: 210px; overflow: hidden; border-radius: 10px; background: var(--surface-soft); }
 .editor-media-grid .editor-media-preview > .post-visual { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 0; }
 .editor-media-preview.is-poster > .post-visual { width: 140px; aspect-ratio: 2 / 3; }

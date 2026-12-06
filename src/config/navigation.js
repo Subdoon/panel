@@ -4,6 +4,7 @@ import { permissionDirectoryMeta } from '../services/permissions.js'
 import { settingsRouteMeta } from './settings.js'
 import { adminManagementPermissions, roleRouteMeta } from '../services/admins.js'
 import { imageLibraryMeta } from '../services/images.js'
+import { catalogImagesMeta } from '../services/catalogImages.js'
 import { catalogNavigation } from './catalog.js'
 import { contactRouteMeta } from '../services/contactMessages.js'
 import { blogNavigationItems } from './blogNavigation.js'
@@ -21,6 +22,7 @@ export const navigationSections = [
     { path: '/comments', label: 'دیدگاه‌های پست‌ها', icon: 'message-text', meta: { requiredPermission: 'GET /api/admin/comments' } },
   ] },
   { key: 'media', label: 'رسانه‌ها', icon: 'gallery', items: [
+    { path: '/catalog-images', label: catalogImagesMeta.title, icon: 'gallery', meta: catalogImagesMeta },
     { path: '/images', label: 'کتابخانه تصاویر', icon: 'gallery', meta: imageLibraryMeta },
   ] },
   catalogNavigation,
